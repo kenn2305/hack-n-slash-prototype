@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SlashElement" format=3 uid="uid://ty2ecve0wi8x"]
+
+[ext_resource type="Script" uid="uid://tha14nrjaq6w" path="res://src/vfx/elements/slash_element.gd" id="1_element"]
+[ext_resource type="AudioStream" uid="uid://budfvw7bt6xs7" path="res://assets/audio/hit_ice.wav" id="s_hit"]
+[ext_resource type="AudioStream" uid="uid://xd6l1ioaxcdw" path="res://assets/audio/ice_shatter.wav" id="s_react"]
+[ext_resource type="AudioStream" uid="uid://ks6cp7ur4kpt" path="res://assets/audio/swing_ice.wav" id="s_swing"]
+
+[resource]
+script = ExtResource("1_element")
+kind = 2
+mid_color = Color(0.4, 0.92, 1, 1)
+edge_color = Color(0.1, 0.6, 0.9, 1)
+slash_time = 0.32
+glow_strength = 0.8
+power = 1.3
+react_time = 0.85
+swing_sound = ExtResource("s_swing")
+hit_sound = ExtResource("s_hit")
+react_sound = ExtResource("s_react")

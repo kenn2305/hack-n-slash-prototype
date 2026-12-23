@@ -1,0 +1,88 @@
+[gd_scene format=3 uid="uid://dkxrscabrvree"]
+
+[ext_resource type="Script" uid="uid://d05eoej67nfjt" path="res://src/gameplay/enemies/training_dummy.gd" id="1_dummy"]
+[ext_resource type="Script" uid="uid://b3yur042e72v0" path="res://src/gameplay/combat/hurtbox.gd" id="2_hurtbox"]
+[ext_resource type="Script" uid="uid://bclfshowd3sl2" path="res://src/vfx/element_reaction.gd" id="3_reaction"]
+[ext_resource type="Texture2D" uid="uid://fqn6u6s40eh2" path="res://assets/enemies/dummy_body.png" id="4_body"]
+[ext_resource type="Texture2D" uid="uid://b7ew7h8tkqxvg" path="res://assets/enemies/dummy_body_normal.png" id="5_body_n"]
+[ext_resource type="Texture2D" uid="uid://cmo1ecrp27rkn" path="res://assets/enemies/dummy_base.png" id="6_base"]
+[ext_resource type="Texture2D" uid="uid://bjykpyb1cftf4" path="res://assets/enemies/dummy_base_normal.png" id="7_base_n"]
+
+[sub_resource type="CanvasTexture" id="Tex_base"]
+diffuse_texture = ExtResource("6_base")
+normal_texture = ExtResource("7_base_n")
+
+[sub_resource type="CanvasTexture" id="Tex_body"]
+diffuse_texture = ExtResource("4_body")
+normal_texture = ExtResource("5_body_n")
+
+[sub_resource type="CapsuleShape2D" id="Shape_hurtbox"]
+radius = 18.0
+height = 86.0
+
+[sub_resource type="Gradient" id="Straw_color"]
+offsets = PackedFloat32Array(0)
+colors = PackedColorArray(0.86, 0.68, 0.36, 1)
+
+[sub_resource type="GradientTexture2D" id="Straw_bit"]
+gradient = SubResource("Straw_color")
+width = 1
+height = 9
+
+[sub_resource type="Curve" id="Curve_shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.5, 0.0, 0, 0]
+point_count = 2
+
+[node name="TrainingDummy" type="Node2D" unique_id=1453835419]
+script = ExtResource("1_dummy")
+
+[node name="Base" type="Sprite2D" parent="." unique_id=1295049696]
+texture = SubResource("Tex_base")
+
+[node name="Pivot" type="Node2D" parent="." unique_id=948343861]
+
+[node name="Body" type="Sprite2D" parent="Pivot" unique_id=797440084]
+texture = SubResource("Tex_body")
+
+[node name="ElementReaction" type="Node2D" parent="Pivot" unique_id=251650749]
+script = ExtResource("3_reaction")
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=406929053]
+position = Vector2(0, -43)
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("2_hurtbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=346205200]
+shape = SubResource("Shape_hurtbox")
+
+[node name="Straw" type="CPUParticles2D" parent="." unique_id=1917401821]
+emitting = false
+amount = 12
+texture = SubResource("Straw_bit")
+lifetime = 0.7
+one_shot = true
+explosiveness = 1.0
+emission_shape = 1
+emission_sphere_radius = 10.0
+direction = Vector2(1, -0.8)
+gravity = Vector2(0, 576)
+initial_velocity_min = 128.0
+initial_velocity_max = 320.0
+angular_velocity_min = -700.0
+angular_velocity_max = 700.0
+damping_min = 32.0
+damping_max = 128.0
+scale_amount_min = 0.5
+scale_amount_curve = SubResource("Curve_shrink")
+
+[node name="TotalLabel" type="Label" parent="." unique_id=1067447713]
+offset_left = -60.0
+offset_top = -160.0
+offset_right = 60.0
+offset_bottom = -140.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 1

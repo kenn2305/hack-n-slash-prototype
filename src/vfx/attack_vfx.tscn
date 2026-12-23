@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://buchxg0tch8se"]
+
+[ext_resource type="Script" uid="uid://dsj7xtvu33i7t" path="res://src/vfx/attack_vfx.gd" id="1_vfx"]
+
+[node name="AttackVfx" type="Node2D" unique_id=40680310]
+script = ExtResource("1_vfx")

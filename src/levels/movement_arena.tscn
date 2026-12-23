@@ -1,0 +1,142 @@
+[gd_scene format=3 uid="uid://daqgmkpedcsey"]
+
+[ext_resource type="PackedScene" uid="uid://cpsblomadwurr" path="res://src/gameplay/player/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://src/levels/level_block.tscn" id="2_block"]
+[ext_resource type="Script" uid="uid://dfnnkxdh0wk85" path="res://src/gameplay/camera/camera_rig.gd" id="3_camera"]
+[ext_resource type="PackedScene" uid="uid://dkxrscabrvree" path="res://src/gameplay/enemies/training_dummy.tscn" id="4_dummy"]
+[ext_resource type="Script" uid="uid://b30svb4v76ylr" path="res://src/ui/weapon_list.gd" id="5_dycn1"]
+[ext_resource type="Script" uid="uid://taq41q8i55dy" path="res://src/debug/zone_panel.gd" id="6_0hl1l"]
+
+[sub_resource type="Environment" id="Environment_glow"]
+background_mode = 3
+glow_enabled = true
+glow_intensity = 0.7
+glow_bloom = 0.03
+glow_hdr_threshold = 1.1
+
+[node name="MovementArena" type="Node2D" unique_id=1074133470]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=492604227]
+environment = SubResource("Environment_glow")
+
+[node name="BackWall" type="Parallax2D" parent="." unique_id=795621063]
+z_index = -100
+scroll_scale = Vector2(0.78, 0.78)
+
+[node name="Wall" type="ColorRect" parent="BackWall" unique_id=718753098]
+offset_left = -1900.0
+offset_top = -1200.0
+offset_right = 2400.0
+offset_bottom = 900.0
+mouse_filter = 2
+color = Color(0.16, 0.18, 0.26, 1)
+
+[node name="BackBlocks" type="Parallax2D" parent="." unique_id=1531026373]
+z_index = -99
+scroll_scale = Vector2(0.89, 0.89)
+
+[node name="BlockA" type="ColorRect" parent="BackBlocks" unique_id=2055736849]
+offset_left = -672.0
+offset_top = -192.0
+offset_right = -544.0
+mouse_filter = 2
+color = Color(0.21, 0.23, 0.35, 1)
+
+[node name="BlockB" type="ColorRect" parent="BackBlocks" unique_id=1864000525]
+offset_left = -208.0
+offset_top = -288.0
+offset_right = -48.0
+mouse_filter = 2
+color = Color(0.21, 0.23, 0.35, 1)
+
+[node name="Geometry" type="Node2D" parent="." unique_id=1266284378]
+z_index = -10
+
+[node name="FloorLeft" parent="Geometry" unique_id=1654377657 instance=ExtResource("2_block")]
+position = Vector2(-832, 0)
+size = Vector2(576, 64)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="FloorRight" parent="Geometry" unique_id=378142133 instance=ExtResource("2_block")]
+position = Vector2(-64, 0)
+size = Vector2(896, 64)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="StepPlatform" parent="Geometry" unique_id=1497055347 instance=ExtResource("2_block")]
+position = Vector2(128, -151)
+size = Vector2(160, 72)
+color = Color(0.4, 0.5, 0.42, 1)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="ShaftWallLeft" parent="Geometry" unique_id=180118041 instance=ExtResource("2_block")]
+position = Vector2(231, -314)
+size = Vector2(145, 314)
+color = Color(0.5, 0.4, 0.38, 1)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="ShaftWallRight" parent="Geometry" unique_id=2059086633 instance=ExtResource("2_block")]
+position = Vector2(391, -491)
+size = Vector2(614, 598)
+color = Color(0.5, 0.4, 0.38, 1)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="LedgePillar" parent="Geometry" unique_id=1935475963 instance=ExtResource("2_block")]
+position = Vector2(1183, -141)
+size = Vector2(192, 141)
+color = Color(0.45, 0.42, 0.55, 1)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="TrainingDummy" parent="." unique_id=504061825 instance=ExtResource("4_dummy")]
+position = Vector2(-448, 0)
+
+[node name="Player" parent="." unique_id=1543103139 instance=ExtResource("1_player")]
+position = Vector2(-736, -1)
+
+[node name="CameraRig" type="Node2D" parent="." unique_id=692792837 node_paths=PackedStringArray("target")]
+position = Vector2(-640, -96)
+script = ExtResource("3_camera")
+target = NodePath("../Player")
+
+[node name="Camera2D" type="Camera2D" parent="CameraRig" unique_id=1921833363]
+
+[node name="Hud" type="CanvasLayer" parent="." unique_id=592377576]
+
+[node name="Controls" type="Label" parent="Hud" unique_id=1947534303]
+offset_left = 6.0
+offset_top = 4.0
+offset_right = 634.0
+offset_bottom = 50.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/line_spacing = -2
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 10
+text = "Move: A/D, arrows, stick    Jump (twice): Space/K, A    Dash: Shift/L, B
+Slam: Down in the air    Ledge: hold toward the edge
+Attack (also in the air): left mouse, X    Swap weapon: right mouse, Y, or click the list    Zones: F1"
+
+[node name="WeaponList" type="VBoxContainer" parent="Hud" unique_id=79830970 node_paths=PackedStringArray("player")]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -98.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = 90.0
+grow_horizontal = 0
+theme_override_constants/separation = 2
+script = ExtResource("5_dycn1")
+player = NodePath("../../Player")
+
+[node name="ZonePanel" type="VBoxContainer" parent="Hud" unique_id=1765465314 node_paths=PackedStringArray("player")]
+offset_left = 6.0
+offset_top = 52.0
+offset_right = 6.0
+offset_bottom = 52.0
+script = ExtResource("6_0hl1l")
+player = NodePath("../../Player")

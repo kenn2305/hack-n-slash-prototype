@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="PlayerStats" format=3 uid="uid://d1j7janwkx88l"]
+
+[ext_resource type="Script" uid="uid://dbalthxbbe7qi" path="res://src/gameplay/player/player_stats.gd" id="1_stats"]
+[ext_resource type="Script" uid="uid://dyd5gf7by4k7x" path="res://src/gameplay/weapons/attack_hit.gd" id="2_hit"]
+
+[sub_resource type="Resource" id="Hit_slam"]
+script = ExtResource("2_hit")
+shake = 0.6
+damage = 20
+knockback = 2.0
+push = 26.0
+launch = 200.0
+hit_stop = 0.06
+center = Vector2(0, -26)
+radius = 84.0
+squash = 0.42
+
+[resource]
+script = ExtResource("1_stats")
+slam_hit = SubResource("Hit_slam")
+wall_check_height = 37.0
+ledge_check_high = 77.0
+ledge_magnet_height = 36.0
+ledge_stand_offset = 8.0
+ledge_climb_path = PackedVector2Array(-18, 35, -17, 32, -16, 29, -15, 25, -13, 21, -12, 17, -11, 12, -10, 8, -10, 4, -9, 1, -9, -3, -9, -6, -9, -8, -9, -10, -8, -12, -8, -14, -8, -15, -7, -17, -6, -18, -4, -19, -2, -20, -1, -21, 1, -22, 3, -23, 5, -23, 6, -21, 7, -19)

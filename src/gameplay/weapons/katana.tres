@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://bdshxevoeqtn5"]
+
+[ext_resource type="Script" uid="uid://dtj5xcgq8aadx" path="res://src/gameplay/weapons/weapon.gd" id="1_weapon"]
+[ext_resource type="Script" uid="uid://dyd5gf7by4k7x" path="res://src/gameplay/weapons/attack_hit.gd" id="2_hit"]
+[ext_resource type="Resource" uid="uid://ty2ecve0wi8x" path="res://src/vfx/elements/ice.tres" id="e_ice"]
+[ext_resource type="Resource" uid="uid://clnd34jii057g" path="res://src/vfx/elements/water.tres" id="e_water"]
+[ext_resource type="Resource" uid="uid://dq0ackibddq5b" path="res://src/vfx/elements/wind.tres" id="e_wind"]
+[ext_resource type="Resource" path="res://src/audio/voice_girl.tres" id="v_girl"]
+
+[sub_resource type="Resource" id="Hit_1"]
+script = ExtResource("2_hit")
+strike_time = 0.075
+end_time = 0.26
+shake = 0.08
+element = ExtResource("e_wind")
+damage = 8
+hit_stop = 0.035
+center = Vector2(15, -45)
+radius = 54.0
+squash = 0.8
+arc_from_degrees = 170.0
+arc_to_degrees = -140.0
+width = 0.42
+
+[sub_resource type="Resource" id="Hit_2"]
+script = ExtResource("2_hit")
+strike_time = 0.345
+end_time = 0.54
+shake = 0.08
+element = ExtResource("e_water")
+damage = 8
+hit_stop = 0.035
+center = Vector2(11, -54)
+radius = 60.0
+squash = 0.82
+arc_from_degrees = 175.0
+arc_to_degrees = -165.0
+width = 0.6
+
+[sub_resource type="Resource" id="Hit_3"]
+script = ExtResource("2_hit")
+strike_time = 0.645
+end_time = 0.86
+lunge = 18.0
+shake = 0.14
+element = ExtResource("e_ice")
+damage = 14
+knockback = 1.6
+push = 24.0
+launch = 80.0
+hit_stop = 0.06
+center = Vector2(12, -43)
+radius = 61.0
+squash = 0.9
+tilt_degrees = -8.0
+arc_from_degrees = 150.0
+arc_to_degrees = -80.0
+width = 0.36
+
+[resource]
+script = ExtResource("1_weapon")
+display_name = "Katana"
+clip = &"combo_light"
+voice = ExtResource("v_girl")
+hits = Array[ExtResource("2_hit")]([SubResource("Hit_1"), SubResource("Hit_2"), SubResource("Hit_3")])

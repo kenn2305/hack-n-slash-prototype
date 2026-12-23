@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="VoiceSet" format=3]
+
+[ext_resource type="Script" path="res://src/audio/voice_set.gd" id="1_set"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice_girl_finish_1.wav" id="s_finish_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice_girl_finish_2.wav" id="s_finish_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice_girl_light_1.wav" id="s_light_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice_girl_light_2.wav" id="s_light_2"]
+
+[resource]
+script = ExtResource("1_set")
+attacks = Array[AudioStream]([ExtResource("s_light_1"), ExtResource("s_light_2")])
+finishers = Array[AudioStream]([ExtResource("s_finish_1"), ExtResource("s_finish_2")])
+jumps = Array[AudioStream]([ExtResource("s_light_1")])

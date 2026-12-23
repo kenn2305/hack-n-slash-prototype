@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://jb1rpbig6yqx"]
+
+[ext_resource type="Script" uid="uid://dtj5xcgq8aadx" path="res://src/gameplay/weapons/weapon.gd" id="1_weapon"]
+[ext_resource type="Script" uid="uid://dyd5gf7by4k7x" path="res://src/gameplay/weapons/attack_hit.gd" id="2_hit"]
+[ext_resource type="Resource" uid="uid://ck2rs48o4nms0" path="res://src/vfx/elements/fire_large.tres" id="e_fire_large"]
+[ext_resource type="Resource" uid="uid://ujtmll6ghbx1" path="res://src/vfx/elements/fire_small.tres" id="e_fire_small"]
+[ext_resource type="Resource" uid="uid://ctnvxyg0w8oyb" path="res://src/vfx/elements/lava.tres" id="e_lava"]
+[ext_resource type="Resource" path="res://src/audio/voice_witch.tres" id="v_witch"]
+
+[sub_resource type="Resource" id="Hit_1"]
+script = ExtResource("2_hit")
+strike_time = 0.195
+end_time = 0.48
+lunge = 19.0
+shake = 0.22
+element = ExtResource("e_fire_small")
+damage = 22
+knockback = 2.2
+push = 22.0
+hit_stop = 0.05
+center = Vector2(12, -53)
+radius = 76.0
+squash = 0.72
+arc_from_degrees = 158.0
+arc_to_degrees = -64.0
+width = 0.5
+
+[sub_resource type="Resource" id="Hit_2"]
+script = ExtResource("2_hit")
+strike_time = 0.655
+end_time = 0.94
+lunge = 19.0
+shake = 0.35
+element = ExtResource("e_fire_large")
+damage = 24
+knockback = 2.4
+push = 26.0
+hit_stop = 0.06
+center = Vector2(11, -60)
+radius = 93.0
+squash = 0.7
+arc_from_degrees = -64.0
+arc_to_degrees = 160.0
+width = 0.58
+
+[sub_resource type="Resource" id="Hit_3"]
+script = ExtResource("2_hit")
+strike_time = 1.145
+end_time = 1.5
+lunge = 29.0
+shake = 0.8
+element = ExtResource("e_lava")
+damage = 45
+knockback = 3.2
+push = 32.0
+launch = 240.0
+hit_stop = 0.09
+center = Vector2(14, -64)
+radius = 98.0
+squash = 0.72
+arc_from_degrees = 162.0
+arc_to_degrees = -62.0
+width = 0.56
+
+[resource]
+script = ExtResource("1_weapon")
+display_name = "Greatsword"
+clip = &"combo_heavy"
+look = 1
+voice = ExtResource("v_witch")
+hits = Array[ExtResource("2_hit")]([SubResource("Hit_1"), SubResource("Hit_2"), SubResource("Hit_3")])

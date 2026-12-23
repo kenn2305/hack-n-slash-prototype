@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/audio/player_audio.gd" id="1_audio"]
+[ext_resource type="Script" path="res://src/audio/sound_pool.gd" id="2_pool"]
+[ext_resource type="AudioStream" path="res://assets/audio/step_1.wav" id="s_step_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/step_2.wav" id="s_step_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/step_3.wav" id="s_step_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/step_4.wav" id="s_step_4"]
+[ext_resource type="AudioStream" path="res://assets/audio/step_5.wav" id="s_step_5"]
+[ext_resource type="AudioStream" path="res://assets/audio/step_6.wav" id="s_step_6"]
+[ext_resource type="AudioStream" path="res://assets/audio/jump.wav" id="s_jump"]
+[ext_resource type="AudioStream" path="res://assets/audio/double_jump.wav" id="s_double_jump"]
+[ext_resource type="AudioStream" path="res://assets/audio/dash.wav" id="s_dash"]
+[ext_resource type="AudioStream" path="res://assets/audio/land.wav" id="s_land"]
+[ext_resource type="AudioStream" path="res://assets/audio/land_hard.wav" id="s_land_hard"]
+[ext_resource type="AudioStream" path="res://assets/audio/climb.wav" id="s_climb"]
+[ext_resource type="AudioStream" path="res://assets/audio/swap_weapon.wav" id="s_swap_weapon"]
+
+[node name="PlayerAudio" type="Node"]
+script = ExtResource("1_audio")
+steps = Array[AudioStream]([ExtResource("s_step_1"), ExtResource("s_step_2"), ExtResource("s_step_3"), ExtResource("s_step_4"), ExtResource("s_step_5"), ExtResource("s_step_6")])
+jump = ExtResource("s_jump")
+double_jump = ExtResource("s_double_jump")
+dash = ExtResource("s_dash")
+land = ExtResource("s_land")
+land_hard = ExtResource("s_land_hard")
+climb = ExtResource("s_climb")
+swap_weapon = ExtResource("s_swap_weapon")
+
+[node name="Effects" type="Node" parent="."]
+script = ExtResource("2_pool")
+voices = 10
+
+[node name="Voice" type="Node" parent="."]
+script = ExtResource("2_pool")
+voices = 1
+bus = &"Voice"
+pitch_spread = 0.04

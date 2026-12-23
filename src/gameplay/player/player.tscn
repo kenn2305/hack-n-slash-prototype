@@ -1,0 +1,98 @@
+[gd_scene format=3 uid="uid://cpsblomadwurr"]
+
+[ext_resource type="Script" uid="uid://bp8ctcjda88x5" path="res://src/gameplay/player/player.gd" id="1_player"]
+[ext_resource type="Resource" uid="uid://d1j7janwkx88l" path="res://src/gameplay/player/player_stats.tres" id="2_stats"]
+[ext_resource type="SpriteFrames" uid="uid://bqluk1u305u4f" path="res://assets/characters/heroine/heroine_frames.tres" id="3_frames"]
+[ext_resource type="Script" uid="uid://dxnxw4fgvc1kk" path="res://src/core/state_machine/state_machine.gd" id="3_machine"]
+[ext_resource type="Script" uid="uid://dtj5xcgq8aadx" path="res://src/gameplay/weapons/weapon.gd" id="3_wdigr"]
+[ext_resource type="Script" uid="uid://6q6v4pqrnjg7" path="res://src/gameplay/player/states/idle_state.gd" id="4_idle"]
+[ext_resource type="Resource" uid="uid://bdshxevoeqtn5" path="res://src/gameplay/weapons/katana.tres" id="4_ymqj1"]
+[ext_resource type="Resource" uid="uid://jb1rpbig6yqx" path="res://src/gameplay/weapons/greatsword.tres" id="5_7c3x0"]
+[ext_resource type="Script" uid="uid://coecmd6khht6u" path="res://src/gameplay/player/states/run_state.gd" id="5_run"]
+[ext_resource type="Script" uid="uid://cmc4pq0ll4ete" path="res://src/gameplay/player/states/jump_state.gd" id="6_jump"]
+[ext_resource type="Resource" uid="uid://dx1w26dauckl2" path="res://src/gameplay/weapons/kunai_white.tres" id="6_mdkad"]
+[ext_resource type="Resource" uid="uid://cxt81hm5nneek" path="res://src/gameplay/weapons/kunai_red.tres" id="7_ch2no"]
+[ext_resource type="Script" uid="uid://cuckmxs47hec0" path="res://src/gameplay/player/states/fall_state.gd" id="7_fall"]
+[ext_resource type="Script" uid="uid://bx38gjhlr23os" path="res://src/gameplay/player/states/dash_state.gd" id="8_dash"]
+[ext_resource type="Script" uid="uid://cf2467iprsi2s" path="res://src/gameplay/player/states/slam_state.gd" id="9_slam"]
+[ext_resource type="Script" uid="uid://b5h2kd0tgcip3" path="res://src/gameplay/player/states/ledge_hang_state.gd" id="10_ledge"]
+[ext_resource type="Script" uid="uid://c2dt1sp3pop6y" path="res://src/gameplay/player/player_animator.gd" id="12_en18r"]
+[ext_resource type="Script" uid="uid://cxtnwd2nfsvas" path="res://src/gameplay/player/states/attack_state.gd" id="16_mdkad"]
+[ext_resource type="PackedScene" uid="uid://buchxg0tch8se" path="res://src/vfx/attack_vfx.tscn" id="17_wdigr"]
+[ext_resource type="Script" uid="uid://bse7wjacfbayr" path="res://src/gameplay/combat/attack_hitter.gd" id="18_ymqj1"]
+[ext_resource type="PackedScene" path="res://src/audio/player_audio.tscn" id="19_7c3x0"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_body"]
+radius = 14.0
+height = 66.0
+
+[node name="Player" type="CharacterBody2D" unique_id=1834230858]
+collision_layer = 2
+floor_snap_length = 8.0
+script = ExtResource("1_player")
+stats = ExtResource("2_stats")
+weapons = Array[ExtResource("3_wdigr")]([ExtResource("4_ymqj1"), ExtResource("5_7c3x0"), ExtResource("6_mdkad"), ExtResource("7_ch2no")])
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1140065893]
+position = Vector2(0, -33)
+shape = SubResource("CapsuleShape2D_body")
+
+[node name="Visual" type="Node2D" parent="." unique_id=1323316764]
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Visual" unique_id=2038927673]
+sprite_frames = ExtResource("3_frames")
+animation = &"idle"
+
+[node name="StateLabel" type="Label" parent="." unique_id=220767118]
+offset_left = -60.0
+offset_top = -113.0
+offset_right = 60.0
+offset_bottom = -83.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/line_spacing = -3
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 10
+text = "Idle"
+horizontal_alignment = 1
+vertical_alignment = 2
+
+[node name="StateMachine" type="Node" parent="." unique_id=57014689 node_paths=PackedStringArray("initial_state")]
+script = ExtResource("3_machine")
+initial_state = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="StateMachine" unique_id=531178128]
+script = ExtResource("4_idle")
+
+[node name="Run" type="Node" parent="StateMachine" unique_id=148569370]
+script = ExtResource("5_run")
+
+[node name="Jump" type="Node" parent="StateMachine" unique_id=1809994060]
+script = ExtResource("6_jump")
+
+[node name="Fall" type="Node" parent="StateMachine" unique_id=377932774]
+script = ExtResource("7_fall")
+
+[node name="Dash" type="Node" parent="StateMachine" unique_id=1519544254]
+script = ExtResource("8_dash")
+
+[node name="Slam" type="Node" parent="StateMachine" unique_id=362850750]
+script = ExtResource("9_slam")
+
+[node name="LedgeHang" type="Node" parent="StateMachine" unique_id=681912733]
+script = ExtResource("10_ledge")
+
+[node name="Attack" type="Node" parent="StateMachine" unique_id=652274975]
+script = ExtResource("16_mdkad")
+
+[node name="Animator" type="Node" parent="." unique_id=405407536 node_paths=PackedStringArray("sprite")]
+script = ExtResource("12_en18r")
+sprite = NodePath("../Visual/Sprite")
+
+[node name="AttackVfx" parent="." unique_id=184832414 instance=ExtResource("17_wdigr")]
+
+[node name="AttackHitter" type="Node2D" parent="." unique_id=359757419]
+script = ExtResource("18_ymqj1")
+
+[node name="PlayerAudio" parent="." unique_id=1601759683 node_paths=PackedStringArray("sprite", "animator") instance=ExtResource("19_7c3x0")]
+sprite = NodePath("../Visual/Sprite")
+animator = NodePath("../Animator")
