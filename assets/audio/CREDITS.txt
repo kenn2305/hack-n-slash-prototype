@@ -1,0 +1,14 @@
+Sounds were cut and mixed from these packs (see production/tools/build_sounds.py).
+
+CC BY 4.0, credit required:
+- "8 Magic Attacks" by leohpaz: https://opengameart.org/content/8-magic-attacks
+- "JC Sounds - Fantasy SFX Pack Vol 1" by JC Sounds: https://opengameart.org/content/jc-sounds-fantasy-sfx-pack-vol-1
+Voice (all voice_*.wav): Sound Effect Lab (効果音ラボ), "僧侶見習いの女の子" by 藤堂れんげ (voice_girl_*), "高飛車な魔女" by IC (イーツェー) (voice_witch_*)
+https://soundeffect-lab.info/sound/voice/game.html - terms: https://soundeffect-lab.info/agreement/
+Free in games, editing allowed, no credit required. NOT allowed: sharing the sound files as files.
+Other limits: see the terms. Keep them out of a public source repository.
+CC0:
+- "Swishes Sound Pack" by artisticdude: https://opengameart.org/content/swishes-sound-pack
+- "40 CC0 water / splash / slime SFX" by rubberduck: https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+- "20 Sword Sound Effects" by StarNinjas: https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+- "Fantozzi's Footsteps" by Fantozzi, submitted by qubodup: https://opengameart.org/content/fantozzis-footsteps-grasssand-stone

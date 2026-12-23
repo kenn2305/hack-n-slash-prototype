@@ -1,14 +1,9 @@
 [gd_resource type="Resource" script_class="VoiceSet" format=3]
 
 [ext_resource type="Script" path="res://src/audio/voice_set.gd" id="1_set"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice_witch_finish_1.wav" id="s_finish_1"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice_witch_finish_2.wav" id="s_finish_2"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice_witch_heavy_1.wav" id="s_heavy_1"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice_witch_heavy_2.wav" id="s_heavy_2"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice_witch_heavy_3.wav" id="s_heavy_3"]
 
 [resource]
 script = ExtResource("1_set")
-attacks = Array[AudioStream]([ExtResource("s_heavy_1"), ExtResource("s_heavy_2"), ExtResource("s_heavy_3")])
-finishers = Array[AudioStream]([ExtResource("s_finish_1"), ExtResource("s_finish_2")])
-jumps = Array[AudioStream]([ExtResource("s_heavy_1")])
+attack_files = Array[String](["res://assets/audio/voice_witch_heavy_1.wav", "res://assets/audio/voice_witch_heavy_2.wav", "res://assets/audio/voice_witch_heavy_3.wav"])
+finisher_files = Array[String](["res://assets/audio/voice_witch_finish_1.wav", "res://assets/audio/voice_witch_finish_2.wav"])
+jump_files = Array[String](["res://assets/audio/voice_witch_heavy_1.wav"])

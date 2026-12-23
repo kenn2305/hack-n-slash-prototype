@@ -1,0 +1,7 @@
+Model: "Free - Dark-Haired Anime Heroine (Rigged)" by NiloJoe (Nilo AI), CC BY 4.0
+https://sketchfab.com/3d-models/free-dark-haired-anime-heroine-rigged-9b61213846c74b5ebdd3f5d3873b69b5
+Changes: scaled to 2.55 m, animation clips added.
+Animations: Adobe Mixamo (mixamo.com).
+Some jumps and falls, hard landing: Human Basic Motions FREE by Kevin Iglesias, www.keviniglesias.com
+Idle, run, some jumps and falls, landing: Universal Animation Library (Standard) by Quaternius, CC0, https://quaternius.itch.io/universal-animation-library
+Kunai (red) and blink: Universal Animation Library 2 (Standard) by Quaternius, CC0
