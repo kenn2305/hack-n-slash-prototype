@@ -7,10 +7,15 @@ const _SLASHES: Array[Shader] = [
 	preload("res://src/vfx/elements/shaders/slash_ice.gdshader"),
 	preload("res://src/vfx/elements/shaders/slash_flame.gdshader"),
 	preload("res://src/vfx/elements/shaders/slash_flame.gdshader"),
+	preload("res://src/vfx/elements/shaders/slash_gale.gdshader"),
 ]
 const _GLOW := preload("res://src/vfx/elements/shaders/slash_glow.gdshader")
 const _GROUND_STRIP := preload("res://src/vfx/elements/shaders/ground_strip.gdshader")
 const _STREAK := preload("res://src/vfx/elements/shaders/blink_streak.gdshader")
+const _CLAW := preload("res://src/vfx/elements/shaders/slash_claw.gdshader")
+const _RIFT := preload("res://src/vfx/elements/shaders/rift.gdshader")
+const _VOID_CUT := preload("res://src/vfx/elements/shaders/void_cut.gdshader")
+const _GUST := preload("res://src/vfx/elements/shaders/gale_gust.gdshader")
 const _AFTERIMAGE := preload("res://src/vfx/elements/shaders/afterimage.gdshader")
 const _CRYSTAL := preload("res://src/vfx/elements/shaders/crystal.gdshader")
 const _CLOUD := preload("res://src/vfx/elements/shaders/cloud.gdshader")
@@ -36,11 +41,29 @@ const _GROUND_BELOW := 16.0
 @export_group("Blink")
 @export var afterimage_count := 6
 @export var afterimage_time := 0.32
+@export var leap_images := 4
 @export var streak_time := 0.34
+
+@export_group("Gale")
+@export var gust_length := 2.6
+@export var gust_time := 0.24
+@export var twister_rings := 4
+@export var twister_height := 2.1
+
+@export_group("Claw")
+@export var claw_radius := 75.0
+@export var claw_depth := 0.3
+@export var cross_radius := 130.0
+@export var cross_depth := 0.17
+@export var rift_reach := 58.0
+@export var last_rift_reach := 80.0
+@export var rift_layer := 0.6
+@export var path_rift_width := 8.0
+@export var void_cut_time := 0.6
+@export var path_sparks := 7
 
 @export_group("Ice")
 @export var spike_count := 9
-@export var spike_reach := 4.4
 @export var spike_height := 2.3
 @export var spike_hold := 0.5
 @export var splinter_count := 14
@@ -93,16 +116,29 @@ func _ready() -> void:
 	_lick = Speck.new(Vector2(0.8, 1.5), make_material(_LICK, {}))
 	_star = Speck.new(Vector2(0.34, 0.34), make_material(_SPARKLE, {}))
 	_plus = Speck.new(Vector2(0.17, 0.17), make_material(_SPARKLE, {&"plus": true}))
+	_player.attack_swung.connect(_on_attack_swung)
 	_player.attack_struck.connect(_on_attack_struck)
 	_player.attack_landed.connect(_on_attack_landed)
 	_player.slammed.connect(_on_slammed)
 	_player.blinked.connect(_on_blinked)
+	_player.leapt.connect(_on_leapt)
+	_player.path_cut.connect(_on_path_cut)
 	($"../StateMachine" as StateMachine).state_changed.connect(_on_state_changed)
 
 
-func _on_attack_struck(_weapon: Weapon, hit: AttackHit) -> void:
+func _on_attack_swung(weapon: Weapon, hit: AttackHit) -> void:
+	if not hit.element.claw:
+		return
+	following = not _player.is_on_floor()
+	_claw_swing(hit, _player.facing, hit == weapon.hits.back())
+	following = false
+
+
+func _on_attack_struck(weapon: Weapon, hit: AttackHit) -> void:
 	var dir := _player.facing
 	var element := hit.element
+	if element.claw:
+		return
 	var at := to_units(_player.global_position)
 	var middle := to_units(_player.global_position + Vector2(hit.center.x * dir, hit.center.y), front_offset)
 	following = not _player.is_on_floor()
@@ -115,7 +151,7 @@ func _on_attack_struck(_weapon: Weapon, hit: AttackHit) -> void:
 			_water_spray(element, middle + Vector3(hit.radius / UNIT * 0.6 * dir, 0.0, 0.0), dir)
 		SlashElement.Kind.ICE:
 			if not following:
-				_ice_path(element, at, dir)
+				_ice_path(element, at, dir, hit.ground_reach / UNIT)
 		SlashElement.Kind.FIRE:
 			_fire_swing(hit, middle, dir)
 		SlashElement.Kind.LAVA:
@@ -123,14 +159,19 @@ func _on_attack_struck(_weapon: Weapon, hit: AttackHit) -> void:
 			burst(_spark, middle, 26, _sparks(element, Vector2(dir, 0.35), 50.0, 7.0, 16.0))
 			if not following:
 				_erupt.call_deferred(element)
+		SlashElement.Kind.GALE:
+			_gale_swing(hit, middle, dir, hit == weapon.hits.back())
 	following = false
 
 
-func _on_attack_landed(_weapon: Weapon, hit: AttackHit, point: Vector2) -> void:
+func _on_attack_landed(weapon: Weapon, hit: AttackHit, point: Vector2) -> void:
 	var dir := _player.facing
 	var element := hit.element
 	var at := to_units(point, 1.1)
 	light(at, element.mid_color, light_energy * element.power, 0.18)
+	if element.claw:
+		_claw_impact(hit, at, dir, hit != weapon.path_hit)
+		return
 	match element.kind:
 		SlashElement.Kind.WIND:
 			_wind_impact(element, at, dir)
@@ -147,6 +188,8 @@ func _on_attack_landed(_weapon: Weapon, hit: AttackHit, point: Vector2) -> void:
 		SlashElement.Kind.LAVA:
 			_erupt_at = to_units(Vector2(point.x + (hit.push + 13.0) * dir, _player.global_position.y))
 			_warp(at, 2.6, 0.3)
+		SlashElement.Kind.GALE:
+			_gale_impact(element, at, dir, hit == weapon.hits.back())
 
 
 func _on_state_changed(_from: StringName, to: StringName) -> void:
@@ -162,7 +205,8 @@ func _on_blinked(weapon: Weapon, hit: AttackHit, from: Vector2, to: Vector2) -> 
 	var end := to_units(to - chest, front_offset)
 	var path := Vector2(end.x - start.x, end.y - start.y)
 	var dir := 1 if path.x > 0.0 else -1
-	quad(make_material(_STREAK, _look(element)), Transform2D(path.angle(), Vector2(1.0, dir), 0.0, Vector2.ZERO), Vector2(path.length() * 0.5, 0.85), (start + end) * 0.5 - Vector3(0.0, 0.0, 0.8), streak_time)
+	var streak := _GUST if element.kind == SlashElement.Kind.GALE else _STREAK
+	quad(make_material(streak, _look(element)), Transform2D(path.angle(), Vector2(1.0, dir), 0.0, Vector2.ZERO), Vector2(path.length() * 0.5, 0.85), (start + end) * 0.5 - Vector3(0.0, 0.0, 0.8), streak_time)
 	_blink_puff(element, start, -dir)
 	light(start, element.mid_color, light_energy * 0.6, 0.2)
 	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
@@ -172,9 +216,41 @@ func _on_blinked(weapon: Weapon, hit: AttackHit, from: Vector2, to: Vector2) -> 
 	tween.tween_callback(_blink_arrive.bind(element, end, dir))
 
 
+func _on_leapt(weapon: Weapon, hit: AttackHit) -> void:
+	var element := hit.element
+	_blink_puff(element, to_units(_player.global_position - Vector2(0.0, _player.stats.wall_check_height), front_offset), -_player.facing)
+	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	for i in leap_images:
+		tween.tween_interval(weapon.leap_time / (leap_images + 1.0))
+		tween.tween_callback(_afterimage.bind(element))
+
+
+func _on_path_cut(weapon: Weapon, from: Vector2, to: Vector2) -> void:
+	var element := weapon.path_hit.element
+	var start := to_units(from)
+	var end := to_units(to)
+	var middle := (start + end) * 0.5
+	var way := Vector2(end.x - start.x, end.y - start.y)
+	var length := way.length() * UNIT
+	if element.rift_time > 0.0:
+		var size := Vector2.ONE * (length + 48.0)
+		var angle := (to - from).angle()
+		var look := _look(element).merged({
+			&"dark_color": element.dark_color, &"size": size, &"reach": length * 0.5, &"wide": path_rift_width, &"angles": Vector2(angle, angle),
+		})
+		quad(make_material(_RIFT, look), Transform2D.IDENTITY, size * 0.5 / UNIT, Vector3(middle.x, middle.y, rift_layer), element.rift_time)
+	else:
+		var size := Vector2(length, 64.0)
+		quad(make_material(_VOID_CUT, _look(element).merged({&"size": size})), Transform2D(way.angle(), Vector2.ZERO), size * 0.5 / UNIT, Vector3(middle.x, middle.y, front_offset), void_cut_time)
+	for i in path_sparks:
+		var at := start.lerp(end, (i + 0.5) / path_sparks) + Vector3(0.0, 0.0, front_offset)
+		burst(_spark, at, 4, _sparks(element, way.normalized(), 24.0, 4.0, 16.0))
+	light(middle + Vector3(0.0, 0.0, front_offset), element.mid_color, light_energy * 0.7, 0.3)
+
+
 func _blink_puff(element: SlashElement, at: Vector3, dir: int) -> void:
 	var feet := at - Vector3(0.0, _player.stats.wall_check_height / UNIT - 0.15, 0.0)
-	burst(_cloud, feet, 8, _clouds(Vector2(dir, 0.25), 1.5, 6.0, 0.45, 0.7, 20.0))
+	burst(_cloud, feet, 8, _clouds(Vector2(dir, 0.25), 1.5, 6.0, 0.45, 0.7, 20.0).merged(_smoke_look(element), true))
 	burst(_spark, at, 14, _sparks(element, Vector2(dir, 0.15), 35.0, 4.0, 13.0))
 	if element.kind == SlashElement.Kind.FIRE:
 		burst(_lick, at, 6, _flames(element, Vector2(dir, 0.4), 2.0, 5.0, 0.5))
@@ -229,6 +305,85 @@ func _wind_impact(element: SlashElement, at: Vector3, dir: int) -> void:
 	burst(_spark, at, 14, _sparks(element, Vector2(dir, 0.2), 45.0, 9.0, 20.0))
 
 
+func _claw_swing(hit: AttackHit, dir: int, last: bool) -> void:
+	var element := hit.element
+	var at := to_units(_player.global_position + Vector2(hit.center.x * dir, hit.center.y), front_offset)
+	var feet := to_units(_player.global_position, front_offset)
+	for path in hit.claw_paths:
+		var look := _look(element).merged({&"dark_color": element.dark_color})
+		var crossed := hit.claw_paths.size() > 1
+		var center := ClawMesh.center_of(path, cross_radius if crossed else claw_radius)
+		shape(ClawMesh.build(path, center, UNIT, cross_depth if crossed else claw_depth), make_material(_CLAW, look), Transform2D(0.0, Vector2(dir, 1.0), 0.0, Vector2.ZERO), feet, element.slash_time)
+	for degrees in hit.claw_angles:
+		var angle := deg_to_rad(degrees)
+		var way := Vector2(cos(angle) * dir, sin(angle))
+		burst(_spark, at, 16 if last else 8, _sparks(element, way, 16.0, 10.0, 24.0).merged({&"emission_sphere_radius": 0.9}, true))
+		burst(_drop, at, 10 if last else 5, _floating(element, dir).merged({&"direction": way, &"initial_velocity_max": 4.0, &"scale_amount_max": 0.9}, true))
+	light(at, element.mid_color, light_energy * (0.9 if last else 0.5), element.slash_time)
+
+
+func _claw_impact(hit: AttackHit, at: Vector3, dir: int, tears: bool) -> void:
+	var element := hit.element
+	for degrees in hit.claw_angles:
+		var angle := deg_to_rad(degrees)
+		burst(_spark, at, int(10.0 + 8.0 * hit.knockback), _sparks(element, Vector2(cos(angle) * dir, sin(angle)), 26.0, 8.0, 22.0).merged({&"lifetime": 0.35}, true))
+	burst(_drop, at, int(5.0 * hit.knockback), _floating(element, dir))
+	if tears and element.rift_time > 0.0:
+		_tear_space(hit, at, dir)
+
+
+func _tear_space(hit: AttackHit, at: Vector3, dir: int) -> void:
+	var element := hit.element
+	var last := hit.claw_angles.size() > 1
+	var reach := last_rift_reach if last else rift_reach
+	var size := Vector2.ONE * (reach * 2.0 + 48.0)
+	var first := deg_to_rad(hit.claw_angles[0])
+	var second := deg_to_rad(hit.claw_angles[-1])
+	var look := _look(element).merged({
+		&"dark_color": element.dark_color, &"size": size, &"reach": reach, &"wide": 10.0 if last else 7.0, &"seed": randf() * 50.0,
+		&"angles": Vector2(atan2(-sin(first), cos(first) * dir), atan2(-sin(second), cos(second) * dir)),
+	})
+	var time := element.rift_time * (1.3 if last else 1.0)
+	quad(make_material(_RIFT, look), Transform2D.IDENTITY, size * 0.5 / UNIT, Vector3(at.x, at.y, rift_layer), time)
+	burst(_drop, Vector3(at.x, at.y, rift_layer), 26 if last else 14, _floating(element, dir).merged({
+		&"lifetime": time * 0.7, &"explosiveness": 0.2, &"emission_sphere_radius": reach / UNIT, &"gravity": Vector2.ZERO, &"spread": 180.0,
+		&"initial_velocity_min": 0.0, &"initial_velocity_max": 0.5, &"radial_accel_min": -8.0 * UNIT, &"radial_accel_max": -3.0 * UNIT, &"scale_amount_max": 0.8,
+	}, true))
+
+
+func _gale_swing(hit: AttackHit, at: Vector3, dir: int, last: bool) -> void:
+	var element := hit.element
+	var reach := gust_length * (1.5 if last else 1.0)
+	var front := at + Vector3(reach * 0.55 * dir, 0.0, -0.05)
+	quad(make_material(_GUST, _look(element)), Transform2D(0.0, Vector2(dir, 1.0), 0.0, Vector2.ZERO), Vector2(reach, 1.0 if last else 0.6), front, gust_time)
+	burst(_spark, at, 18 if last else 9, _sparks(element, Vector2(dir, 0.05), 12.0, 16.0, 30.0).merged({&"lifetime": 0.3}, true))
+	if not last:
+		return
+	var cross := hit.duplicate() as AttackHit
+	cross.arc_from_degrees = hit.arc_to_degrees
+	cross.arc_to_degrees = hit.arc_from_degrees
+	cross.squash = hit.squash * 0.55
+	cross.tilt_degrees = 24.0
+	_slash(cross, dir, 1.15, 0.04)
+
+
+func _gale_impact(element: SlashElement, at: Vector3, dir: int, last: bool) -> void:
+	_ring(element, at, Vector2(1.5, 0.6), 0.45 * dir, 0.7, 0.26)
+	burst(_spark, at, 26 if last else 12, _sparks(element, Vector2(dir, 0.15), 40.0, 10.0, 24.0).merged({&"lifetime": 0.35}, true))
+	if not last:
+		return
+	for i in twister_rings:
+		var level := float(i) / maxi(twister_rings - 1, 1)
+		var size := lerpf(0.65, 1.7, level)
+		var spot := at + Vector3(0.25 * dir * level, twister_height * (level - 0.45), 0.02 * i)
+		_ring(element, spot, Vector2(size, size * 0.34), 0.14 * dir, 0.8, 0.42, 0.025 * i)
+
+
+func _smoke_look(element: SlashElement) -> Dictionary:
+	var color := element.smoke_color
+	return {&"color_ramp": ramp([color, Color(color.darkened(0.15), 0.8), Color(color.darkened(0.3), 0.0)])}
+
+
 func _water_spray(element: SlashElement, at: Vector3, dir: int) -> void:
 	burst(_drop, at, 34, {
 		&"lifetime": 0.6, &"particle_flag_align_y": true, &"direction": Vector2(dir, 0.5), &"spread": 60.0, &"emission_sphere_radius": 0.7,
@@ -237,8 +392,9 @@ func _water_spray(element: SlashElement, at: Vector3, dir: int) -> void:
 	})
 
 
-func _ice_path(element: SlashElement, at: Vector3, dir: int) -> void:
-	var edge := _floor_reach(Vector2(at.x, at.y), dir, spike_reach + 1.2)
+func _ice_path(element: SlashElement, at: Vector3, dir: int, length: float) -> void:
+	var spike_reach := length - 1.2
+	var edge := _floor_reach(Vector2(at.x, at.y), dir, length)
 	for i in spike_count:
 		var t := float(i) / (spike_count - 1)
 		var spot := at + Vector3((0.8 + spike_reach * t) * dir, 0.0, randf_range(-0.8, 0.8))
@@ -258,7 +414,7 @@ func _ice_path(element: SlashElement, at: Vector3, dir: int) -> void:
 		var side := 1.0 if randf() < 0.65 else -1.0
 		_spike(_splinter, spot, randf_range(1.2, 1.5) * side * dir, randf_range(0.7, 1.4), 0.05, 0.02 * t * spike_count, spike_hold * 0.7)
 	var middle := at + Vector3((0.8 + spike_reach * 0.6) * dir, 0.6, -0.5)
-	_ground_strip(element, at + Vector3(0.3 * dir, 0.0, 0.0), 0.0 if dir > 0 else spike_reach + 1.2, spike_reach + 1.2 if dir > 0 else 0.0, 0.95, {&"origin": -dir, &"open_time": 0.25})
+	_ground_strip(element, at + Vector3(0.3 * dir, 0.0, 0.0), 0.0 if dir > 0 else length, length if dir > 0 else 0.0, 0.95, {&"origin": -dir, &"open_time": 0.25})
 	burst(_smoke, middle, 14, _smokes(Color(0.72, 0.76, 0.82), Vector2(-0.3 * dir, 1.0), spike_reach * 0.4))
 	burst(_star, middle + Vector3(0.0, 0.5, 1.2), 14, {
 		&"lifetime": 0.9, &"explosiveness": 0.6, &"emission_shape": CPUParticles2D.EMISSION_SHAPE_RECTANGLE, &"emission_rect_extents": Vector2(spike_reach * 0.5, 0.7),
@@ -324,13 +480,7 @@ func _ground_under(x: float) -> Vector2:
 
 
 func _floor_reach(at: Vector2, dir: int, length: float) -> float:
-	var reach := 0.0
-	while reach < length:
-		var spot := to_pixels(at + Vector2(dir * (reach + _FLOOR_STEP), 0.0))
-		if _player.ray(spot + Vector2(0.0, -4.0), spot + Vector2(0.0, 6.0)).is_empty() or not _player.ray(spot + Vector2(0.0, -20.0), spot + Vector2(0.0, -4.0)).is_empty():
-			break
-		reach += _FLOOR_STEP
-	return reach
+	return _player.floor_reach(to_pixels(at), dir, length * UNIT) / UNIT
 
 
 func _rock_line(element: SlashElement, ground: Vector3, side: int) -> void:
@@ -379,7 +529,10 @@ func _look(element: SlashElement) -> Dictionary:
 
 
 func _ramp(element: SlashElement) -> Gradient:
-	return ramp([element.core_color, element.mid_color, element.edge_color])
+	var colors := ramp([element.core_color, element.mid_color, element.edge_color])
+	if element.claw:
+		colors.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+	return colors
 
 
 func _warp(at: Vector3, size: float, time: float) -> void:

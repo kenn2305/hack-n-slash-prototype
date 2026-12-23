@@ -7,6 +7,8 @@ signal slammed(hit: AttackHit)
 signal attack_swung(weapon: Weapon, hit: AttackHit)
 signal attack_struck(weapon: Weapon, hit: AttackHit)
 signal blinked(weapon: Weapon, hit: AttackHit, from: Vector2, to: Vector2)
+signal leapt(weapon: Weapon, hit: AttackHit)
+signal path_cut(weapon: Weapon, from: Vector2, to: Vector2)
 signal weapon_swapped
 signal attack_landed(weapon: Weapon, hit: AttackHit, point: Vector2)
 
@@ -31,12 +33,15 @@ var ledge_corner := Vector2.ZERO
 var radius := 17.0
 
 const _WORLD_MASK := 1
+const _FLOOR_STEP := 8.0
+const _BUFFERED: Array[StringName] = [&"attack", &"jump", &"dash", &"move_down", &"swap_weapon"]
 
 var _spawn := Vector2.ZERO
 var _was_on_floor := false
 var _gravity_end_vy := 0.0
 var _gravity_pending := false
 var _held := {}
+var _tapped := {}
 
 @onready var machine: StateMachine = $StateMachine
 @onready var animator: PlayerAnimator = $Animator
@@ -53,6 +58,14 @@ func _ready() -> void:
 	air_hangs_left = stats.air_attack_hang_hits
 	machine.state_changed.connect(_on_state_changed)
 	machine.start()
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadMotion:
+		return
+	for action in _BUFFERED:
+		if event.is_action_pressed(action):
+			_tapped[action] = true
 
 
 func _physics_process(delta: float) -> void:
@@ -136,6 +149,16 @@ func ray(from: Vector2, to: Vector2) -> Dictionary:
 	return get_world_2d().direct_space_state.intersect_ray(query)
 
 
+func floor_reach(from: Vector2, dir: int, length: float) -> float:
+	var reach := 0.0
+	while reach < length:
+		var spot := from + Vector2(dir * (reach + _FLOOR_STEP), 0.0)
+		if ray(spot + Vector2(0.0, -4.0), spot + Vector2(0.0, 6.0)).is_empty() or not ray(spot + Vector2(0.0, -20.0), spot + Vector2(0.0, -4.0)).is_empty():
+			break
+		reach += _FLOOR_STEP
+	return minf(reach, length)
+
+
 func fits_at(feet: Vector2) -> bool:
 	var query := PhysicsShapeQueryParameters2D.new()
 	query.shape = _shape.shape
@@ -187,7 +210,7 @@ func _read_input(delta: float) -> void:
 
 func _buffered(action: StringName, left: float, window: float, delta: float) -> float:
 	var down := Input.is_action_pressed(action)
-	var pressed_now: bool = down and not _held.get(action, false)
+	var pressed_now: bool = _tapped.erase(action) or down and not _held.get(action, false)
 	_held[action] = down
 	return window if pressed_now else maxf(left - delta, 0.0)
 

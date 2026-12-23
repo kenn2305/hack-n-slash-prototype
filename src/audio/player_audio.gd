@@ -52,6 +52,8 @@ func _ready() -> void:
 	_player.attack_swung.connect(_on_attack_swung)
 	_player.slammed.connect(_on_slammed)
 	_player.blinked.connect(func(_weapon: Weapon, _hit: AttackHit, _from: Vector2, _to: Vector2) -> void: _action.play(dash, move_db))
+	_player.leapt.connect(func(_weapon: Weapon, _hit: AttackHit) -> void: _action.play(dash, move_db))
+	_player.path_cut.connect(func(weapon: Weapon, _from: Vector2, _to: Vector2) -> void: _effects.play(weapon.path_hit.element.swing_sound, swing_db))
 	_player.attack_landed.connect(_on_attack_landed)
 	_player.weapon_swapped.connect(func() -> void: _effects.play(swap_weapon, move_db))
 

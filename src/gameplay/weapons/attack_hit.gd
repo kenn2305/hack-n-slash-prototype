@@ -7,6 +7,7 @@ extends Resource
 @export var lunge := 11.0
 @export var shake := 0.15
 @export var element: SlashElement
+@export var chains := false
 
 @export_group("Impact")
 @export var damage := 10
@@ -23,3 +24,12 @@ extends Resource
 @export var arc_from_degrees := 140.0
 @export var arc_to_degrees := -70.0
 @export var width := 0.4
+@export var claw_angles := PackedFloat32Array()
+@export var claw_paths: Array[PackedVector2Array] = []
+
+@export_group("Ground")
+@export var ground_hit: AttackHit
+@export var ground_reach := 0.0
+@export var ground_height := 60.0
+@export var ground_grow_time := 0.18
+@export var ground_time := 0.7

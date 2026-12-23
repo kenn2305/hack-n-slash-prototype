@@ -2,9 +2,8 @@
 
 [ext_resource type="Script" uid="uid://dtj5xcgq8aadx" path="res://src/gameplay/weapons/weapon.gd" id="1_weapon"]
 [ext_resource type="Script" uid="uid://dyd5gf7by4k7x" path="res://src/gameplay/weapons/attack_hit.gd" id="2_hit"]
-[ext_resource type="Resource" uid="uid://clnd34jii057g" path="res://src/vfx/elements/water.tres" id="e_water"]
-[ext_resource type="Resource" uid="uid://dq0ackibddq5b" path="res://src/vfx/elements/wind.tres" id="e_wind"]
-[ext_resource type="Resource" path="res://src/audio/voice_girl.tres" id="v_voice"]
+[ext_resource type="Resource" path="res://src/vfx/elements/gale_white.tres" id="e_gale"]
+[ext_resource type="Resource" uid="uid://b8f5twprt32ag" path="res://src/audio/voice_girl.tres" id="v_voice"]
 
 [sub_resource type="Resource" id="Hit_1"]
 script = ExtResource("2_hit")
@@ -12,7 +11,7 @@ strike_time = 0.08
 end_time = 0.2
 lunge = 8.0
 shake = 0.05
-element = ExtResource("e_wind")
+element = ExtResource("e_gale")
 damage = 5
 knockback = 0.7
 push = 6.0
@@ -28,7 +27,7 @@ strike_time = 0.29
 end_time = 0.44
 lunge = 8.0
 shake = 0.06
-element = ExtResource("e_wind")
+element = ExtResource("e_gale")
 damage = 6
 knockback = 0.8
 push = 6.0
@@ -46,7 +45,7 @@ strike_time = 0.57
 end_time = 0.86
 lunge = 12.0
 shake = 0.12
-element = ExtResource("e_water")
+element = ExtResource("e_gale")
 damage = 11
 knockback = 1.4
 push = 16.0

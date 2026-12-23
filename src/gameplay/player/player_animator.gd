@@ -51,6 +51,7 @@ var _next := &""
 var _facing := 1
 var _jump := &""
 var _air_peak_y := INF
+var _holding := false
 var _slip := Vector2.ZERO
 var _body_before := Vector2.ZERO
 var _look_tween: Tween
@@ -99,7 +100,7 @@ func play(to: StringName, start := 0, next := &"") -> void:
 		_blend = null
 		start = from_frame
 	else:
-		_blend = _find_blend(from, from_frame, to, start)
+		_blend = null if to == &"claw_pounce" and start > 0 else _find_blend(from, from_frame, to, start)
 	_from_clip = from
 	_from_frame = from_frame
 	_next = next
@@ -117,6 +118,16 @@ func frame() -> int:
 	if _blend == null:
 		return sprite.frame
 	return maxi(_blend.next_frame - ceili((_blend.length - sprite.frame) * _pace(clip)), 0)
+
+
+func hold(still: bool) -> void:
+	if still == _holding:
+		return
+	_holding = still
+	if still:
+		sprite.pause()
+	else:
+		sprite.play()
 
 
 func is_done() -> bool:
@@ -144,7 +155,7 @@ func _find_blend(from: StringName, from_frame: int, to: StringName, start: int) 
 		var gap := float(absi(blend.source_frame - from_frame))
 		if frames.get_animation_loop(from):
 			gap = minf(gap, frames.get_frame_count(from) - gap)
-		if to == &"ledge_climb" or from == &"blink":
+		if to == &"ledge_climb" or from == &"blink" or (from in [&"run", &"claw_pounce"] and start > 0):
 			gap += 100.0 * absf(blend.next_frame - blend.length * _pace(to) - start)
 		if gap < best_gap:
 			best = blend

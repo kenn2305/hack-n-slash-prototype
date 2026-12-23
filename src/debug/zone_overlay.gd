@@ -56,8 +56,9 @@ func _draw() -> void:
 	if shown[TARGET]:
 		_draw_hurtboxes()
 	if shown[BLINK] and weapon.blink_range > 0.0:
-		var reach := Vector2(weapon.blink_range, weapon.blink_height)
-		_zone(BLINK, Rect2(Vector2(0.0, -stats.wall_check_height) - reach, reach * 2.0), 0.05)
+		var chest := Vector2(0.0, -stats.wall_check_height)
+		draw_circle(chest, weapon.blink_range, Color(COLORS[BLINK], 0.05))
+		draw_arc(chest, weapon.blink_range, 0.0, TAU, 96, COLORS[BLINK], 1.0)
 	if shown[LEDGE]:
 		_zone(LEDGE, ledge_zone())
 	if shown[MAGNET]:
@@ -65,7 +66,10 @@ func _draw() -> void:
 	if shown[SLAM]:
 		_zone(SLAM, hitter.hit_box(stats.slam_hit, player.facing, true))
 	if shown[HIT]:
-		_zone(HIT, hitter.hit_box(weapon.hits[mini(hit_index, weapon.hits.size() - 1)], player.facing, false))
+		var hit := weapon.hits[mini(hit_index, weapon.hits.size() - 1)]
+		_zone(HIT, hitter.hit_box(hit, player.facing, false))
+		if hit.ground_hit != null:
+			_zone(HIT, hitter.ground_box(hit, player.facing, hit.ground_reach))
 	if _flash_left > 0.0 and (shown[HIT] or shown[SLAM]):
 		draw_rect(_flash, Color(Color.WHITE, 0.35 * _flash_left / _FLASH_TIME))
 	if shown[LEDGE] or shown[MAGNET]:

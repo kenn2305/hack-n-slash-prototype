@@ -3,6 +3,8 @@ extends VfxSpawner
 
 const _BODY := preload("res://src/vfx/elements/shaders/body_element.gdshader")
 const _FLAME := preload("res://src/vfx/elements/flame.gdshader")
+const _WOUND := preload("res://src/vfx/elements/shaders/claw_wound.gdshader")
+const _BURST := preload("res://src/vfx/elements/shaders/claw_burst.gdshader")
 const _SPECK := preload("res://src/vfx/elements/shaders/speck.gdshader")
 const _SHARD := preload("res://src/vfx/elements/shaders/shard.gdshader")
 const _ICE := preload("res://src/vfx/elements/shaders/ice_crystal.gdshader")
@@ -10,6 +12,10 @@ const _SMOKE := preload("res://src/vfx/elements/shaders/smoke_soft.gdshader")
 
 @export var body_height := 2.6
 @export var body_radius := 0.5
+@export var wound_time := 0.9
+@export var burst_gap := 0.09
+@export var burst_size := 1.15
+@export var burst_db := -13.0
 @export var burn_db := -10.0
 @export var shatter_db := -4.0
 
@@ -21,20 +27,28 @@ var _ice := make_material(_ICE, {})
 var _shrink := curve([Vector2(0.0, 1.0), Vector2(1.0, 0.0)])
 var _body_tween: Tween
 var _sounds := SoundPool.new()
+var _bursts := VfxSpawner.new()
+var _next_burst := 0.0
 
 
 func _ready() -> void:
 	attached = true
 	_sounds.voices = 3
 	add_child(_sounds)
+	_bursts.attached = true
+	add_child(_bursts)
 	_drop = Speck.new(Vector2(0.12, 0.16), make_material(_SPECK, {&"energy": 1.8, &"round_shape": true}))
 	_smoke = Speck.new(Vector2.ONE, make_material(_SMOKE, {}))
 	_shard = Speck.new(Vector2(0.38, 0.42), make_material(_SHARD, {}))
 
 
+func _process(delta: float) -> void:
+	_next_burst = maxf(_next_burst - delta, 0.0)
+
+
 func react(element: SlashElement, sprites: Array[Sprite2D]) -> void:
 	for child in get_children():
-		if child != _sounds:
+		if child != _sounds and child != _bursts:
 			child.queue_free()
 	_cover_body(element, sprites)
 	match element.kind:
@@ -49,11 +63,52 @@ func react(element: SlashElement, sprites: Array[Sprite2D]) -> void:
 			_drip(element, 18, 0.4)
 
 
+func scratch(hit: AttackHit, dir: int, point: Vector2, sprites: Array[Sprite2D]) -> void:
+	for sprite in sprites:
+		var area := sprite.get_rect()
+		for degrees in hit.claw_angles:
+			var angle := deg_to_rad(degrees)
+			var spot := sprite.to_local(point + Vector2(randf_range(-4.0, 6.0) * dir, randf_range(-8.0, 8.0)))
+			var wound := make_material(_WOUND, _look(hit.element).merged({
+				&"center": (spot - area.position) / area.size, &"size": area.size, &"angle": angle if dir > 0 else PI - angle,
+				&"reach": hit.radius * 0.5, &"seed": randf() * 50.0,
+			}))
+			var layer := Sprite2D.new()
+			layer.texture = sprite.texture
+			layer.material = wound
+			layer.z_index = 1
+			sprite.add_child(layer)
+			var time := wound_time
+			var tween := layer.create_tween()
+			if hit.element.burst_delay > 0.0:
+				wound.set_shader_parameter(&"fuse", true)
+				time = maxf(hit.element.burst_delay, _next_burst + burst_gap)
+				_next_burst = time
+			tween.tween_property(wound, "shader_parameter/progress", 1.0, time)
+			if hit.element.burst_delay > 0.0:
+				tween.tween_callback(_explode.bind(hit.element, sprite, spot, angle if dir > 0 else PI - angle))
+			tween.tween_callback(layer.queue_free)
+
+
+func _explode(element: SlashElement, sprite: Sprite2D, spot: Vector2, angle: float) -> void:
+	var at := to_units(to_local(sprite.to_global(spot)), 0.9)
+	var look := _look(element).merged({&"angle": -angle, &"seed": randf() * 50.0})
+	_bursts.quad(make_material(_BURST, look), Transform2D.IDENTITY, Vector2.ONE * burst_size, at, 0.28)
+	_bursts.light(at, element.mid_color, 2.0, 0.16, 3.0)
+	_bursts.burst(_drop, at, 9, {
+		&"lifetime": 0.45, &"direction": Vector2(cos(angle), sin(angle)), &"spread": 180.0, &"gravity": Vector2(0.0, -6.0), &"emission_sphere_radius": 0.2,
+		&"initial_velocity_min": 3.0, &"initial_velocity_max": 9.0, &"damping_min": 6.0, &"damping_max": 12.0, &"scale_amount_curve": _shrink,
+		&"scale_amount_min": 0.5, &"scale_amount_max": 1.2, &"color": element.core_color,
+	})
+	_sounds.play(element.react_sound, burst_db)
+
+
 func _cover_body(element: SlashElement, sprites: Array[Sprite2D]) -> void:
 	if _body_tween != null:
 		_body_tween.kill()
 	_uncover()
-	var cover := make_material(_BODY, _look(element).merged({&"style": int(element.kind)}))
+	var style := SlashElement.Kind.WIND if element.kind == SlashElement.Kind.GALE else element.kind
+	var cover := make_material(_BODY, _look(element).merged({&"style": int(style)}))
 	for sprite in sprites:
 		var layer := Sprite2D.new()
 		layer.texture = sprite.texture

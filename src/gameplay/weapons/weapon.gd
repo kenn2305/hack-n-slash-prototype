@@ -12,3 +12,10 @@ extends Resource
 @export var blink_height := 90.0
 @export var blink_gap := 38.0
 @export var blink_time := 0.1
+
+@export_group("Leap")
+@export var leap_clip: StringName
+@export var crouch_time := 0.11
+@export var leap_time := 0.19
+@export var leap_min_gap := 90.0
+@export var path_hit: AttackHit

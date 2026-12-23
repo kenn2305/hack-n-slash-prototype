@@ -44,10 +44,14 @@ func make_material(shader: Shader, values: Dictionary) -> ShaderMaterial:
 func quad(material: ShaderMaterial, turn: Transform2D, extents: Vector2, at: Vector3, time: float, delay := 0.0) -> void:
 	var mesh := QuadMesh.new()
 	mesh.size = Vector2(2.0, 2.0)
+	shape(mesh, material, turn * Transform2D(0.0, extents, 0.0, Vector2.ZERO), at, time, delay)
+
+
+func shape(mesh: Mesh, material: ShaderMaterial, turn: Transform2D, at: Vector3, time: float, delay := 0.0) -> void:
 	var node := MeshInstance2D.new()
 	node.mesh = mesh
 	node.material = material
-	place(node, turn * Transform2D(0.0, extents, 0.0, Vector2.ZERO), at)
+	place(node, turn, at)
 	var tween := node.create_tween()
 	if delay > 0.0:
 		node.hide()

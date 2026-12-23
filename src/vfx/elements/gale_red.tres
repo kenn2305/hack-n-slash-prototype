@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SlashElement" format=3]
+
+[ext_resource type="Script" uid="uid://tha14nrjaq6w" path="res://src/vfx/elements/slash_element.gd" id="1_element"]
+[ext_resource type="AudioStream" uid="uid://qyc5y1isg53r" path="res://assets/audio/hit_wind.wav" id="s_hit"]
+[ext_resource type="AudioStream" uid="uid://bv8rr01qxyh6b" path="res://assets/audio/swing_wind.wav" id="s_swing"]
+
+[resource]
+script = ExtResource("1_element")
+kind = 5
+core_color = Color(1, 0.3, 0.22, 1)
+mid_color = Color(0.95, 0.03, 0.07, 1)
+edge_color = Color(0.025, 0.004, 0.012, 1)
+slash_time = 0.3
+glow_strength = 0.6
+smoke_color = Color(0.1, 0.035, 0.05, 1)
+react_time = 0.35
+swing_sound = ExtResource("s_swing")
+hit_sound = ExtResource("s_hit")

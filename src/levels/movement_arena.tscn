@@ -95,6 +95,21 @@ edge_height = 0.0
 [node name="TrainingDummy" parent="." unique_id=504061825 instance=ExtResource("4_dummy")]
 position = Vector2(-448, 0)
 
+[node name="TrainingDummy2" parent="." unique_id=1453835419 instance=ExtResource("4_dummy")]
+position = Vector2(-580, 0)
+
+[node name="TrainingDummy3" parent="." unique_id=1836118409 instance=ExtResource("4_dummy")]
+position = Vector2(-330, 0)
+
+[node name="TrainingDummy4" parent="." unique_id=1327738572 instance=ExtResource("4_dummy")]
+position = Vector2(10, 0)
+
+[node name="TrainingDummy5" parent="." unique_id=1884451335 instance=ExtResource("4_dummy")]
+position = Vector2(90, 0)
+
+[node name="TrainingDummy6" parent="." unique_id=1275827652 instance=ExtResource("4_dummy")]
+position = Vector2(208, -151)
+
 [node name="Player" parent="." unique_id=1543103139 instance=ExtResource("1_player")]
 position = Vector2(-736, -1)
 

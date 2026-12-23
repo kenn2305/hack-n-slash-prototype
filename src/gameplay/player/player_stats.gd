@@ -39,6 +39,7 @@ extends Resource
 
 @export_group("Attack")
 @export var attack_buffer_time := 0.15
+@export var combo_wait := 0.24
 @export var attack_brake := 2200.0
 @export var lunge_time := 0.1
 @export var lunge_stop_distance := 10.0

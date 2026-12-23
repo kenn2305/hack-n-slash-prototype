@@ -14,6 +14,8 @@
 [ext_resource type="Resource" uid="uid://cxt81hm5nneek" path="res://src/gameplay/weapons/kunai_red.tres" id="7_ch2no"]
 [ext_resource type="Script" uid="uid://cuckmxs47hec0" path="res://src/gameplay/player/states/fall_state.gd" id="7_fall"]
 [ext_resource type="Script" uid="uid://bx38gjhlr23os" path="res://src/gameplay/player/states/dash_state.gd" id="8_dash"]
+[ext_resource type="Resource" uid="uid://bd0d6eofdhvv5" path="res://src/gameplay/weapons/claws_white.tres" id="8_wm8do"]
+[ext_resource type="Resource" uid="uid://bi5kw1btjb41b" path="res://src/gameplay/weapons/claws_red.tres" id="9_8gay3"]
 [ext_resource type="Script" uid="uid://cf2467iprsi2s" path="res://src/gameplay/player/states/slam_state.gd" id="9_slam"]
 [ext_resource type="Script" uid="uid://b5h2kd0tgcip3" path="res://src/gameplay/player/states/ledge_hang_state.gd" id="10_ledge"]
 [ext_resource type="Script" uid="uid://c2dt1sp3pop6y" path="res://src/gameplay/player/player_animator.gd" id="12_en18r"]
@@ -31,7 +33,7 @@ collision_layer = 2
 floor_snap_length = 8.0
 script = ExtResource("1_player")
 stats = ExtResource("2_stats")
-weapons = Array[ExtResource("3_wdigr")]([ExtResource("4_ymqj1"), ExtResource("5_7c3x0"), ExtResource("6_mdkad"), ExtResource("7_ch2no")])
+weapons = Array[ExtResource("3_wdigr")]([ExtResource("4_ymqj1"), ExtResource("5_7c3x0"), ExtResource("6_mdkad"), ExtResource("7_ch2no"), ExtResource("8_wm8do"), ExtResource("9_8gay3")])
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1140065893]
 position = Vector2(0, -33)

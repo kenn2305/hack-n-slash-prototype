@@ -2,8 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dtj5xcgq8aadx" path="res://src/gameplay/weapons/weapon.gd" id="1_weapon"]
 [ext_resource type="Script" uid="uid://dyd5gf7by4k7x" path="res://src/gameplay/weapons/attack_hit.gd" id="2_hit"]
-[ext_resource type="Resource" uid="uid://ck2rs48o4nms0" path="res://src/vfx/elements/fire_large.tres" id="e_fire_large"]
-[ext_resource type="Resource" uid="uid://ujtmll6ghbx1" path="res://src/vfx/elements/fire_small.tres" id="e_fire_small"]
+[ext_resource type="Resource" path="res://src/vfx/elements/gale_red.tres" id="e_gale"]
 [ext_resource type="Resource" path="res://src/audio/voice_witch.tres" id="v_voice"]
 
 [sub_resource type="Resource" id="Hit_1"]
@@ -12,7 +11,7 @@ strike_time = 0.17
 end_time = 0.4
 lunge = 8.0
 shake = 0.1
-element = ExtResource("e_fire_small")
+element = ExtResource("e_gale")
 damage = 9
 knockback = 1.2
 push = 8.0
@@ -28,7 +27,7 @@ strike_time = 0.6
 end_time = 0.84
 lunge = 8.0
 shake = 0.12
-element = ExtResource("e_fire_small")
+element = ExtResource("e_gale")
 knockback = 1.3
 push = 8.0
 hit_stop = 0.035
@@ -45,7 +44,7 @@ strike_time = 1.29
 end_time = 1.6
 lunge = 14.0
 shake = 0.3
-element = ExtResource("e_fire_large")
+element = ExtResource("e_gale")
 damage = 24
 knockback = 2.4
 push = 24.0

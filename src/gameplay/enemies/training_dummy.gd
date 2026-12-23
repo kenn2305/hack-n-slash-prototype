@@ -94,7 +94,8 @@ func _on_struck(hit: AttackHit, dir: int, point: Vector2) -> void:
 	_total_label.text = "%d hits   %d" % [_hits, _total]
 	_frozen_left = hit.element.react_time * 0.8 if hit.element.kind == SlashElement.Kind.ICE else 0.0
 	_reaction.react(hit.element, [_body])
-	if hit.element.kind == SlashElement.Kind.WIND:
+	_reaction.scratch(hit, dir, point, [_body])
+	if hit.element.kind in [SlashElement.Kind.WIND, SlashElement.Kind.GALE] and not hit.element.claw:
 		_throw_straw(hit, dir, point)
 	_show_damage(hit, dir, point)
 	_squash(hit)
@@ -123,7 +124,7 @@ func _show_damage(hit: AttackHit, dir: int, point: Vector2) -> void:
 	label.top_level = true
 	label.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	label.add_theme_font_size_override(&"font_size", 16 + hit.damage / 4)
-	label.add_theme_color_override(&"font_color", hit.element.core_color.lerp(hit.element.mid_color, 0.45))
+	label.add_theme_color_override(&"font_color", hit.element.core_color.lerp(hit.element.mid_color, 1.0 if hit.element.claw else 0.45))
 	label.add_theme_color_override(&"font_outline_color", Color.BLACK)
 	label.add_theme_constant_override(&"outline_size", 4)
 	add_child(label)
