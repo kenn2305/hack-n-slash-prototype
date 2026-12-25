@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://d3sprwpwh1t6"]
+
+[ext_resource type="Script" uid="uid://dtj5xcgq8aadx" path="res://src/gameplay/weapons/weapon.gd" id="1_weapon"]
+[ext_resource type="Script" uid="uid://dyd5gf7by4k7x" path="res://src/gameplay/weapons/attack_hit.gd" id="2_hit"]
+[ext_resource type="Resource" uid="uid://b2sprwh1te5k" path="res://src/vfx/elements/spear_white.tres" id="e_spear"]
+[ext_resource type="Resource" uid="uid://b8f5twprt32ag" path="res://src/audio/voice_girl.tres" id="v_voice"]
+
+[sub_resource type="Resource" id="Hit_1"]
+script = ExtResource("2_hit")
+strike_time = 0.183333
+swing_lead = 0.06
+lunge = 10
+shake = 0.08
+element = ExtResource("e_spear")
+damage = 7
+knockback = 0.8
+push = 5
+hit_stop = 0.03
+center = Vector2(45, -46)
+radius = 60
+squash = 0.33
+claw_angles = null
+thrust_length = 122
+thrust_width = 38
+
+[sub_resource type="Resource" id="Hit_2"]
+script = ExtResource("2_hit")
+strike_time = 0.416667
+end_time = 0.533333
+swing_lead = 0.06
+lunge = 10
+shake = 0.08
+element = ExtResource("e_spear")
+damage = 7
+knockback = 0.8
+push = 5
+hit_stop = 0.03
+center = Vector2(45, -49)
+radius = 60
+squash = 0.33
+tilt_degrees = -13
+claw_angles = null
+thrust_length = 122
+thrust_width = 38
+
+[sub_resource type="Resource" id="Hit_3"]
+script = ExtResource("2_hit")
+strike_time = 0.666667
+end_time = 0.8
+swing_lead = 0.06
+lunge = 10
+shake = 0.1
+element = ExtResource("e_spear")
+damage = 9
+push = 7
+hit_stop = 0.035
+center = Vector2(45, -44)
+radius = 60
+squash = 0.33
+tilt_degrees = 13
+claw_angles = null
+thrust_length = 122
+thrust_width = 38
+
+[sub_resource type="Resource" id="Hit_4"]
+script = ExtResource("2_hit")
+strike_time = 1.21667
+end_time = 1.61667
+swing_lead = 0.06
+lunge = 36
+shake = 0.5
+element = ExtResource("e_spear")
+damage = 28
+knockback = 2.4
+push = 70
+launch = 60
+hit_stop = 0.12
+center = Vector2(85, -41)
+radius = 118
+squash = 0.22
+claw_angles = null
+thrust_length = 205
+thrust_width = 66
+
+[resource]
+script = ExtResource("1_weapon")
+display_name = "Spear (white)"
+clip = &"spear_light"
+voice = ExtResource("v_voice")
+hits = Array[ExtResource("2_hit")]([SubResource("Hit_1"), SubResource("Hit_2"), SubResource("Hit_3"), SubResource("Hit_4")])

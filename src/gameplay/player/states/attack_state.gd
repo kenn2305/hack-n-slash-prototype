@@ -2,6 +2,8 @@ extends AirState
 
 const _FLIGHT_FRAME := 11
 const _HAND_REACH := 34.0
+const _FOOT_REACH := 48.0
+const _RUSH_SKID := 0.3
 
 var _weapon: Weapon
 var _queued := false
@@ -11,7 +13,8 @@ var _time := 0.0
 var _slide := 0.0
 var _airborne := false
 var _hanging := false
-var _waiting := 0.0
+var _next_stage := 0
+var _resume_until := -1
 var _leap_left := 0.0
 var _leap_from := Vector2.ZERO
 var _leap_to := Vector2.ZERO
@@ -20,23 +23,34 @@ var _target: Hurtbox
 var _blink_left := 0.0
 var _blink_from := Vector2.ZERO
 var _blink_to := Vector2.ZERO
+var _rush_start := Vector2.ZERO
+var _landed := false
+var _press_left := 0.0
 
 
 func enter(_msg: Dictionary = {}) -> void:
 	var p := player
+	var resumes := _weapon == p.weapon() and p.is_on_floor() and Engine.get_physics_frames() <= _resume_until
+	_resume_until = -1
 	_weapon = p.weapon()
 	_queued = false
 	_swung = false
-	_stage = 0
-	_time = 0.0
+	_stage = _next_stage if resumes else 0
+	_time = _weapon.hits[_stage - 1].end_time if resumes else 0.0
 	p.attack_buffer_left = 0.0
+	_press_left = 0.0
 	_slide = p.velocity.x
 	_airborne = not p.is_on_floor()
+	if resumes:
+		p.animator.skip_to(_start_frame())
 	_begin_hit()
 
 
 func physics_update(delta: float) -> void:
 	var p := player
+	_press_left = maxf(_press_left - delta, 0.0)
+	if p.attack_buffer_left > 0.0 or p.holds_attack():
+		_press_left = _weapon.barrage_wait
 	if p.attack_buffer_left > 0.0:
 		_queued = true
 		p.attack_buffer_left = 0.0
@@ -51,13 +65,17 @@ func physics_update(delta: float) -> void:
 		p.slam_buffer_left = 0.0
 	if _air_transitions(false):
 		return
-	if _waiting > 0.0:
-		_wait(delta)
-		return
 	var previous := _time
-	_time += delta
+	_time += delta * _weapon.pace
 	var hit := _weapon.hits[_stage]
-	if p.is_on_floor():
+	if _is_rushing(hit):
+		_rush(hit, previous)
+		if _target_ahead():
+			_time = hit.strike_time
+			p.velocity = Vector2.ZERO
+			_slide = 0.0
+			p.animator.play(_weapon.clip, roundi(_time * Engine.physics_ticks_per_second))
+	elif p.is_on_floor():
 		_move_on_ground(hit, delta)
 	else:
 		_move_in_air(hit, delta)
@@ -65,9 +83,39 @@ func physics_update(delta: float) -> void:
 		_swung = true
 		p.attack_swung.emit(_weapon, hit)
 	if previous < hit.strike_time and _time >= hit.strike_time:
-		p.attack_struck.emit(_weapon, hit)
+		_strike(hit)
 	if _time >= hit.end_time:
 		_finish_hit()
+
+
+func _is_rushing(hit: AttackHit) -> bool:
+	return hit.rush_distance > 0.0 and _time > hit.rush_from and _time < hit.strike_time
+
+
+func _rush(hit: AttackHit, previous: float) -> void:
+	var p := player
+	if previous <= hit.rush_from:
+		_rush_start = p.global_position
+		p.leapt.emit(_weapon, hit)
+	var speed := hit.rush_distance / hit.rush_time * _weapon.pace
+	p.velocity = Vector2(p.facing * speed, 0.0)
+	_slide = p.velocity.x * _RUSH_SKID
+
+
+func _strike(hit: AttackHit) -> void:
+	var p := player
+	_landed = false
+	p.attack_landed.connect(_on_landed)
+	if hit.rush_distance > 0.0:
+		var chest := Vector2(0.0, -p.stats.wall_check_height)
+		p.path_cut.emit(_weapon, _rush_start + chest, p.global_position + chest + Vector2(p.facing * _FOOT_REACH, 0.0))
+	else:
+		p.attack_struck.emit(_weapon, hit)
+	p.attack_landed.disconnect(_on_landed)
+
+
+func _on_landed(_from: Weapon, _hit: AttackHit, _point: Vector2) -> void:
+	_landed = true
 
 
 func _move_on_ground(hit: AttackHit, delta: float) -> void:
@@ -83,7 +131,7 @@ func _move_in_air(hit: AttackHit, delta: float) -> void:
 	var p := player
 	var s := p.stats
 	_airborne = true
-	if _hanging:
+	if _hanging and _time < hit.strike_time + s.air_attack_hang_after:
 		_slide = move_toward(_slide, 0.0, s.attack_brake * delta)
 		p.velocity = Vector2(_lunge_speed(hit) + _slide, move_toward(p.velocity.y, 0.0, s.air_attack_hang_brake * delta))
 		return
@@ -100,7 +148,7 @@ func _lunge_speed(hit: AttackHit) -> float:
 	var since_start := _time - (hit.strike_time - window * 0.6)
 	if since_start <= 0.0 or since_start > window or _target_ahead():
 		return 0.0
-	return p.facing * hit.lunge / window
+	return p.facing * hit.lunge / window * _weapon.pace
 
 
 func _target_ahead() -> bool:
@@ -116,16 +164,24 @@ func _target_ahead() -> bool:
 
 func _finish_hit() -> void:
 	var p := player
-	var chained := _weapon.hits[_stage].chains and p.weapon() == _weapon
-	var goes_on := _queued or chained
-	var can_go_on := _stage < _weapon.hits.size() - 1 and p.weapon() == _weapon
-	if not goes_on and can_go_on and p.is_on_floor():
-		_waiting = p.stats.combo_wait
-		p.animator.hold(true)
-	elif not goes_on and not p.is_on_floor():
+	var hit := _weapon.hits[_stage]
+	if (hit.stops_on_miss or hit.rush_distance > 0.0) and not _landed:
+		_end_missed()
+		return
+	var chained := hit.chains and p.weapon() == _weapon
+	var barrage := _weapon.barrage_from >= 0 and _stage >= _weapon.barrage_from
+	var held := _weapon.barrage_from >= 0 and p.holds_attack()
+	var goes_on := _press_left > 0.0 if barrage else _queued or chained or held
+	var can_go_on := _stage < _weapon.hits.size() - 1 and p.weapon() == _weapon and not barrage
+	if not goes_on and not p.is_on_floor():
 		machine.transition_to(&"Fall")
 	elif not goes_on:
+		if can_go_on:
+			_next_stage = _stage + 1
+			_resume_until = Engine.get_physics_frames() + roundi(p.stats.combo_wait * Engine.physics_ticks_per_second)
 		machine.transition_to(&"Run" if p.has_move_input() else &"Idle")
+	elif barrage and _stage == _weapon.hits.size() - 1 and p.weapon() == _weapon:
+		_repeat_barrage()
 	elif _stage == _weapon.hits.size() - 1 or p.weapon() != _weapon:
 		machine.transition_to(&"Attack")
 	else:
@@ -135,27 +191,28 @@ func _finish_hit() -> void:
 		_begin_hit()
 
 
-func _wait(delta: float) -> void:
+func _repeat_barrage() -> void:
+	var start := _weapon.hits[_weapon.barrage_loop - 1].end_time
+	_time += start - _weapon.hits[_stage].end_time
+	_stage = _weapon.barrage_loop
+	_swung = false
+	_queued = false
+	player.animator.skip_to(roundi(_time * Engine.physics_ticks_per_second))
+	_begin_hit()
+
+
+func _end_missed() -> void:
 	var p := player
-	_waiting -= delta
-	p.velocity = Vector2(move_toward(p.velocity.x, 0.0, p.stats.attack_brake * delta), 0.0)
-	if not _queued and _waiting > 0.0 and p.is_on_floor():
-		return
-	p.animator.hold(false)
-	_waiting = 0.0
-	if _queued:
-		_finish_hit()
+	if not p.is_on_floor():
+		machine.transition_to(&"Fall")
+	elif _queued:
+		machine.transition_to(&"Attack")
 	else:
-		machine.transition_to(&"Fall" if not p.is_on_floor() else &"Run" if p.has_move_input() else &"Idle")
-
-
-func exit() -> void:
-	player.animator.hold(false)
+		machine.transition_to(&"Run" if p.has_move_input() else &"Idle")
 
 
 func _begin_hit() -> void:
 	var p := player
-	_waiting = 0.0
 	_leap_left = 0.0
 	_blink_left = 0.0
 	_hanging = p.air_hangs_left > 0 and not p.is_on_floor()

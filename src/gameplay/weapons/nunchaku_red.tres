@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://c5nunred3b8t"]
+
+[ext_resource type="Script" uid="uid://dtj5xcgq8aadx" path="res://src/gameplay/weapons/weapon.gd" id="1_weapon"]
+[ext_resource type="Script" uid="uid://dyd5gf7by4k7x" path="res://src/gameplay/weapons/attack_hit.gd" id="2_hit"]
+[ext_resource type="Resource" uid="uid://d2chnred5k7m" path="res://src/vfx/elements/chain_red.tres" id="e_chain"]
+[ext_resource type="Resource" path="res://src/audio/voice_witch.tres" id="v_voice"]
+
+[sub_resource type="Resource" id="Hit_1"]
+script = ExtResource("2_hit")
+strike_time = 0.6
+end_time = 0.933333
+swing_lead = 0.06
+lunge = 20
+shake = 0.35
+element = ExtResource("e_chain")
+damage = 28
+knockback = 1.8
+push = 18
+hit_stop = 0.09
+center = Vector2(30, -48)
+radius = 50
+squash = 0.8
+tilt_degrees = 12
+claw_angles = null
+blaze_size = 58
+
+[sub_resource type="Resource" id="Hit_2"]
+script = ExtResource("2_hit")
+strike_time = 1.08333
+end_time = 1.43333
+swing_lead = 0.06
+lunge = 16
+shake = 0.4
+element = ExtResource("e_chain")
+damage = 32
+knockback = 2
+push = 22
+hit_stop = 0.1
+center = Vector2(30, -54)
+radius = 50
+squash = 0.8
+tilt_degrees = -50
+claw_angles = null
+blaze_size = 58
+
+[sub_resource type="Resource" id="Hit_3"]
+script = ExtResource("2_hit")
+strike_time = 1.75
+end_time = 2.2
+swing_lead = 0.06
+lunge = 30
+shake = 0.8
+element = ExtResource("e_chain")
+damage = 74
+knockback = 3.6
+push = 120
+launch = 150
+hit_stop = 0.13
+center = Vector2(30, -48)
+radius = 58
+squash = 0.8
+tilt_degrees = 60
+claw_angles = null
+blaze_size = 74
+
+[resource]
+script = ExtResource("1_weapon")
+display_name = "Nunchaku (red)"
+clip = &"nun_heavy"
+look = 1
+pace = 1.25
+voice = ExtResource("v_voice")
+hits = Array[ExtResource("2_hit")]([SubResource("Hit_1"), SubResource("Hit_2"), SubResource("Hit_3")])

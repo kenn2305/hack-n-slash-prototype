@@ -51,7 +51,6 @@ var _next := &""
 var _facing := 1
 var _jump := &""
 var _air_peak_y := INF
-var _holding := false
 var _slip := Vector2.ZERO
 var _body_before := Vector2.ZERO
 var _look_tween: Tween
@@ -100,13 +99,13 @@ func play(to: StringName, start := 0, next := &"") -> void:
 		_blend = null
 		start = from_frame
 	else:
-		_blend = null if to == &"claw_pounce" and start > 0 else _find_blend(from, from_frame, to, start)
+		_blend = null if to in [&"claw_pounce", &"kick_heavy"] and start > 0 else _find_blend(from, from_frame, to, start)
 	_from_clip = from
 	_from_frame = from_frame
 	_next = next
 	clip = to
 	sprite.stop()
-	sprite.speed_scale = 1.0
+	sprite.speed_scale = _attack_pace(to)
 	if _blend != null:
 		sprite.play(_blend.animation)
 	else:
@@ -120,14 +119,16 @@ func frame() -> int:
 	return maxi(_blend.next_frame - ceili((_blend.length - sprite.frame) * _pace(clip)), 0)
 
 
-func hold(still: bool) -> void:
-	if still == _holding:
-		return
-	_holding = still
-	if still:
-		sprite.pause()
-	else:
-		sprite.play()
+func skip_to(to_frame: int) -> void:
+	_blend = null
+	sprite.speed_scale = _attack_pace(clip)
+	sprite.play(clip)
+	sprite.frame = to_frame
+
+
+func _attack_pace(of_clip: StringName) -> float:
+	var weapon := _player.weapon()
+	return weapon.pace if of_clip == weapon.clip else 1.0
 
 
 func is_done() -> bool:

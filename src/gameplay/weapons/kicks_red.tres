@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://b7kickred2wx4"]
+
+[ext_resource type="Script" uid="uid://dtj5xcgq8aadx" path="res://src/gameplay/weapons/weapon.gd" id="1_weapon"]
+[ext_resource type="Script" uid="uid://dyd5gf7by4k7x" path="res://src/gameplay/weapons/attack_hit.gd" id="2_hit"]
+[ext_resource type="Resource" uid="uid://cxb0ltred4m6e" path="res://src/vfx/elements/bolt_red.tres" id="e_bolt"]
+[ext_resource type="Resource" path="res://src/audio/voice_witch.tres" id="v_voice"]
+
+[sub_resource type="Resource" id="Hit_1"]
+script = ExtResource("2_hit")
+strike_time = 0.34
+end_time = 0.43
+swing_lead = 0.307
+lunge = 0.0
+shake = 0.3
+element = ExtResource("e_bolt")
+chains = true
+damage = 18
+center = Vector2(38, -46)
+radius = 70.0
+squash = 0.55
+claw_angles = null
+foot_paths = Array[PackedVector2Array]([PackedVector2Array(7.2, -16.7, 10.1, -19.4, 12.7, -22.3, 16.8, -26.1, 18.8, -30.6, 20.4, -39.1, 20.5, -47.5, 27.1, -48.6, 33.2, -48.5, 33.9, -48.7)])
+rush_distance = 190.0
+rush_from = 0.12
+rush_time = 0.22
+
+[sub_resource type="Resource" id="Hit_2"]
+script = ExtResource("2_hit")
+strike_time = 0.66
+end_time = 1.32
+swing_lead = 0.127
+lunge = 56.0
+shake = 0.35
+element = ExtResource("e_bolt")
+damage = 80
+knockback = 4.5
+push = 230.0
+launch = 230.0
+hit_stop = 0.08
+center = Vector2(56, -46)
+radius = 120.0
+squash = 0.45
+claw_angles = null
+foot_paths = Array[PackedVector2Array]([PackedVector2Array(5.8, -19.6, 8, -20.9, 9.9, -22.5, 11.6, -24.3, 13.1, -26.2, 17.3, -31.9, 23.4, -44, 30.6, -50.4, 31.7, -49.5)])
+beam_length = 165.0
+
+[sub_resource type="Resource" id="Hit_path"]
+script = ExtResource("2_hit")
+shake = 0.5
+element = ExtResource("e_bolt")
+damage = 24
+knockback = 1.8
+push = 105.0
+hit_stop = 0.08
+claw_angles = null
+
+[resource]
+script = ExtResource("1_weapon")
+display_name = "Kicks (red)"
+clip = &"kick_heavy"
+look = 1
+voice = ExtResource("v_voice")
+hits = Array[ExtResource("2_hit")]([SubResource("Hit_1"), SubResource("Hit_2")])
+leap_time = 0.22
+path_hit = SubResource("Hit_path")

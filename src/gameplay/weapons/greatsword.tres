@@ -24,6 +24,7 @@ squash = 0.72
 arc_from_degrees = 158.0
 arc_to_degrees = -64.0
 width = 0.5
+claw_angles = null
 
 [sub_resource type="Resource" id="Hit_2"]
 script = ExtResource("2_hit")
@@ -42,6 +43,7 @@ squash = 0.7
 arc_from_degrees = -64.0
 arc_to_degrees = 160.0
 width = 0.58
+claw_angles = null
 
 [sub_resource type="Resource" id="Hit_3"]
 script = ExtResource("2_hit")
@@ -61,6 +63,7 @@ squash = 0.72
 arc_from_degrees = 162.0
 arc_to_degrees = -62.0
 width = 0.56
+claw_angles = null
 
 [resource]
 script = ExtResource("1_weapon")

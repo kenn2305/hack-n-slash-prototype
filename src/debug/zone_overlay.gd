@@ -70,6 +70,8 @@ func _draw() -> void:
 		_zone(HIT, hitter.hit_box(hit, player.facing, false))
 		if hit.ground_hit != null:
 			_zone(HIT, hitter.ground_box(hit, player.facing, hit.ground_reach))
+		if hit.wave_hit != null:
+			_zone(HIT, hitter.wave_box(hit, player.facing, hit.wave_reach), 0.04)
 	if _flash_left > 0.0 and (shown[HIT] or shown[SLAM]):
 		draw_rect(_flash, Color(Color.WHITE, 0.35 * _flash_left / _FLASH_TIME))
 	if shown[LEDGE] or shown[MAGNET]:

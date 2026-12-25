@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://bw4sprwpred8"]
+
+[ext_resource type="Script" uid="uid://dtj5xcgq8aadx" path="res://src/gameplay/weapons/weapon.gd" id="1_weapon"]
+[ext_resource type="Script" uid="uid://dyd5gf7by4k7x" path="res://src/gameplay/weapons/attack_hit.gd" id="2_hit"]
+[ext_resource type="Resource" uid="uid://c6sprred4m2t" path="res://src/vfx/elements/spear_red.tres" id="e_spear"]
+[ext_resource type="Resource" path="res://src/audio/voice_witch.tres" id="v_voice"]
+
+[sub_resource type="Resource" id="Hit_1"]
+script = ExtResource("2_hit")
+strike_time = 0.6
+end_time = 0.8
+swing_lead = 0.12
+lunge = 16
+shake = 0.42
+element = ExtResource("e_spear")
+chains = true
+stops_on_miss = true
+damage = 30
+knockback = 1.6
+push = 10
+hit_stop = 0.1
+center = Vector2(35, -46)
+radius = 70
+squash = 0.42
+claw_angles = null
+
+[sub_resource type="Resource" id="Hit_2"]
+script = ExtResource("2_hit")
+strike_time = 1.46667
+end_time = 1.95
+swing_lead = 0.06
+lunge = 38
+shake = 0.75
+element = ExtResource("e_spear")
+damage = 72
+knockback = 3.4
+push = 170
+launch = 80
+hit_stop = 0.15
+center = Vector2(88, -46)
+radius = 122
+squash = 0.27
+claw_angles = null
+thrust_length = 225
+thrust_width = 80
+
+[resource]
+script = ExtResource("1_weapon")
+display_name = "Spear (red)"
+clip = &"spear_heavy"
+look = 1
+pace = 1.25
+voice = ExtResource("v_voice")
+hits = Array[ExtResource("2_hit")]([SubResource("Hit_1"), SubResource("Hit_2")])

@@ -14,6 +14,7 @@ hit_stop = 0.06
 center = Vector2(0, -26)
 radius = 84.0
 squash = 0.42
+claw_angles = null
 
 [resource]
 script = ExtResource("1_stats")

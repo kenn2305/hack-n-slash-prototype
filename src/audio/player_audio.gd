@@ -35,6 +35,7 @@ const _INTERRUPTS: Array[StringName] = [&"Jump", &"Dash", &"Slam", &"LedgeHang",
 
 var _step_phase := -1.0
 var _last := {}
+var _in_barrage := false
 var _action := SoundPool.new()
 
 @onready var _player: Player = owner
@@ -79,6 +80,9 @@ func _on_state_changed(from_state: StringName, to_state: StringName) -> void:
 		_voice.fade_out(cut_time)
 	elif from_state in [&"Attack", &"Dash", &"LedgeHang"]:
 		_action.fade_out(release_time)
+		if _in_barrage:
+			_shout(_player.weapon().voice.barrage_ends, 1.0)
+	_in_barrage = false
 	match to_state:
 		&"Jump":
 			_action.play(jump, move_db)
@@ -114,10 +118,21 @@ func _on_slammed(hit: AttackHit) -> void:
 func _on_attack_swung(weapon: Weapon, hit: AttackHit) -> void:
 	_action.fade_out(cut_time)
 	_action.play(hit.element.swing_sound, swing_db)
-	if hit == weapon.hits.back():
+	if weapon.barrage_from >= 0:
+		_shout_barrage(weapon, hit)
+	elif hit == weapon.hits.back():
 		_shout(weapon.voice.finishers, 1.0)
 	elif not _voice.is_playing():
 		_shout(weapon.voice.attacks, 1.0 if hit.knockback >= heavy_knockback else light_shout_chance)
+
+
+func _shout_barrage(weapon: Weapon, hit: AttackHit) -> void:
+	if weapon.hits.find(hit) < weapon.barrage_from:
+		_in_barrage = false
+		_shout(weapon.voice.finishers if hit.knockback >= heavy_knockback else weapon.voice.attacks, 1.0)
+	elif not _in_barrage:
+		_in_barrage = true
+		_shout(weapon.voice.barrages, 1.0)
 
 
 func _on_attack_landed(_weapon: Weapon, hit: AttackHit, _point: Vector2) -> void:

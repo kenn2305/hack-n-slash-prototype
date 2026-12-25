@@ -4,6 +4,8 @@ extends Resource
 @export_file("*.wav") var attack_files: Array[String]
 @export_file("*.wav") var finisher_files: Array[String]
 @export_file("*.wav") var jump_files: Array[String]
+@export_file("*.wav") var barrage_files: Array[String]
+@export_file("*.wav") var barrage_end_files: Array[String]
 
 var attacks: Array[AudioStream]:
 	get:
@@ -14,6 +16,12 @@ var finishers: Array[AudioStream]:
 var jumps: Array[AudioStream]:
 	get:
 		return _streams(jump_files)
+var barrages: Array[AudioStream]:
+	get:
+		return _streams(barrage_files)
+var barrage_ends: Array[AudioStream]:
+	get:
+		return _streams(barrage_end_files)
 
 var _loaded := {}
 

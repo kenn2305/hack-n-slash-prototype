@@ -50,7 +50,8 @@ func react(element: SlashElement, sprites: Array[Sprite2D]) -> void:
 	for child in get_children():
 		if child != _sounds and child != _bursts:
 			child.queue_free()
-	_cover_body(element, sprites)
+	if not element.has_own_effects():
+		_cover_body(element, sprites)
 	match element.kind:
 		SlashElement.Kind.WATER:
 			_drip(element, 26, 0.05)
@@ -61,6 +62,12 @@ func react(element: SlashElement, sprites: Array[Sprite2D]) -> void:
 		SlashElement.Kind.LAVA:
 			_burn(element, 8)
 			_drip(element, 18, 0.4)
+		SlashElement.Kind.BOLT:
+			var area := Vector2(body_radius * 1.7, body_height * 0.8) * UNIT
+			var ticks := element.react_time * KickShapes.FPS
+			var marks: Node2D = KickShards.Marks.new(element, area, ticks) if element.dark_color.v < 0.5 else KickShapes.Wisps.new(element, area, ticks)
+			marks.position = Vector2(0.0, -body_height * 0.5 * UNIT)
+			add_child(marks)
 
 
 func scratch(hit: AttackHit, dir: int, point: Vector2, sprites: Array[Sprite2D]) -> void:

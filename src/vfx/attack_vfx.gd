@@ -135,6 +135,8 @@ func _on_attack_swung(weapon: Weapon, hit: AttackHit) -> void:
 
 
 func _on_attack_struck(weapon: Weapon, hit: AttackHit) -> void:
+	if hit.element.has_own_effects():
+		return
 	var dir := _player.facing
 	var element := hit.element
 	if element.claw:
@@ -165,6 +167,8 @@ func _on_attack_struck(weapon: Weapon, hit: AttackHit) -> void:
 
 
 func _on_attack_landed(weapon: Weapon, hit: AttackHit, point: Vector2) -> void:
+	if hit.element.has_own_effects():
+		return
 	var dir := _player.facing
 	var element := hit.element
 	var at := to_units(point, 1.1)
@@ -217,6 +221,8 @@ func _on_blinked(weapon: Weapon, hit: AttackHit, from: Vector2, to: Vector2) -> 
 
 
 func _on_leapt(weapon: Weapon, hit: AttackHit) -> void:
+	if hit.element.has_own_effects():
+		return
 	var element := hit.element
 	_blink_puff(element, to_units(_player.global_position - Vector2(0.0, _player.stats.wall_check_height), front_offset), -_player.facing)
 	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
@@ -226,6 +232,8 @@ func _on_leapt(weapon: Weapon, hit: AttackHit) -> void:
 
 
 func _on_path_cut(weapon: Weapon, from: Vector2, to: Vector2) -> void:
+	if weapon.path_hit.element.has_own_effects():
+		return
 	var element := weapon.path_hit.element
 	var start := to_units(from)
 	var end := to_units(to)

@@ -1,0 +1,186 @@
+[gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://bx3sp1r1tr4d"]
+
+[ext_resource type="Script" uid="uid://dtj5xcgq8aadx" path="res://src/gameplay/weapons/weapon.gd" id="1_weapon"]
+[ext_resource type="Script" uid="uid://dyd5gf7by4k7x" path="res://src/gameplay/weapons/attack_hit.gd" id="2_hit"]
+[ext_resource type="Resource" uid="uid://c5sp1rel7m3a" path="res://src/vfx/elements/spirit_red.tres" id="e_spirit"]
+[ext_resource type="Resource" path="res://src/audio/voice_spirit_red.tres" id="v_voice"]
+
+[sub_resource type="Resource" id="Hit_1"]
+script = ExtResource("2_hit")
+strike_time = 0.56
+end_time = 0.8
+swing_lead = 0.05
+lunge = 8
+shake = 0.55
+element = ExtResource("e_spirit")
+damage = 30
+knockback = 2.4
+push = 12
+hit_stop = 0.12
+center = Vector2(28, -44)
+radius = 86
+squash = 0.48
+claw_angles = null
+
+[sub_resource type="Resource" id="Hit_2"]
+script = ExtResource("2_hit")
+strike_time = 1.24
+end_time = 1.6
+swing_lead = 0.05
+lunge = 8
+shake = 0.65
+element = ExtResource("e_spirit")
+damage = 40
+knockback = 2.8
+hit_stop = 0.13
+center = Vector2(28, -44)
+radius = 88
+squash = 0.48
+claw_angles = null
+
+[sub_resource type="Resource" id="Hit_3"]
+script = ExtResource("2_hit")
+strike_time = 1.71667
+end_time = 1.73333
+swing_lead = 0.05
+lunge = 0
+shake = 0.26
+element = ExtResource("e_spirit")
+damage = 6
+knockback = 0.8
+push = 1
+hit_stop = 0.022
+center = Vector2(30, -50)
+radius = 94
+squash = 0.42
+claw_angles = null
+
+[sub_resource type="Resource" id="Hit_4"]
+script = ExtResource("2_hit")
+strike_time = 1.85
+end_time = 1.86667
+swing_lead = 0.05
+lunge = 0
+shake = 0.26
+element = ExtResource("e_spirit")
+damage = 6
+knockback = 0.8
+push = 1
+hit_stop = 0.022
+center = Vector2(30, -50)
+radius = 94
+squash = 0.42
+claw_angles = null
+
+[sub_resource type="Resource" id="Hit_5"]
+script = ExtResource("2_hit")
+strike_time = 1.98333
+end_time = 2
+swing_lead = 0.05
+lunge = 0
+shake = 0.26
+element = ExtResource("e_spirit")
+damage = 6
+knockback = 0.8
+push = 1
+hit_stop = 0.022
+center = Vector2(30, -50)
+radius = 94
+squash = 0.42
+claw_angles = null
+
+[sub_resource type="Resource" id="Hit_6"]
+script = ExtResource("2_hit")
+strike_time = 2.11667
+end_time = 2.13333
+swing_lead = 0.05
+lunge = 0
+shake = 0.26
+element = ExtResource("e_spirit")
+damage = 6
+knockback = 0.8
+push = 1
+hit_stop = 0.022
+center = Vector2(30, -50)
+radius = 94
+squash = 0.42
+claw_angles = null
+
+[sub_resource type="Resource" id="Hit_7"]
+script = ExtResource("2_hit")
+strike_time = 2.25
+end_time = 2.26667
+swing_lead = 0.05
+lunge = 0
+shake = 0.26
+element = ExtResource("e_spirit")
+damage = 6
+knockback = 0.8
+push = 1
+hit_stop = 0.022
+center = Vector2(30, -50)
+radius = 94
+squash = 0.42
+claw_angles = null
+
+[sub_resource type="Resource" id="Hit_8"]
+script = ExtResource("2_hit")
+strike_time = 2.38333
+end_time = 2.4
+swing_lead = 0.05
+lunge = 0
+shake = 0.26
+element = ExtResource("e_spirit")
+damage = 6
+knockback = 0.8
+push = 1
+hit_stop = 0.022
+center = Vector2(30, -50)
+radius = 94
+squash = 0.42
+claw_angles = null
+
+[sub_resource type="Resource" id="Hit_9"]
+script = ExtResource("2_hit")
+strike_time = 2.51667
+end_time = 2.53333
+swing_lead = 0.05
+lunge = 0
+shake = 0.26
+element = ExtResource("e_spirit")
+damage = 6
+knockback = 0.8
+push = 1
+hit_stop = 0.022
+center = Vector2(30, -50)
+radius = 94
+squash = 0.42
+claw_angles = null
+
+[sub_resource type="Resource" id="Hit_10"]
+script = ExtResource("2_hit")
+strike_time = 2.65
+end_time = 2.66667
+swing_lead = 0.05
+lunge = 0
+shake = 0.26
+element = ExtResource("e_spirit")
+damage = 6
+knockback = 0.8
+push = 1
+hit_stop = 0.022
+center = Vector2(30, -50)
+radius = 94
+squash = 0.42
+claw_angles = null
+
+[resource]
+script = ExtResource("1_weapon")
+display_name = "Spirit (red)"
+clip = &"spirit_heavy"
+look = 1
+voice = ExtResource("v_voice")
+hits = Array[ExtResource("2_hit")]([SubResource("Hit_1"), SubResource("Hit_2"), SubResource("Hit_3"), SubResource("Hit_4"), SubResource("Hit_5"), SubResource("Hit_6"), SubResource("Hit_7"), SubResource("Hit_8"), SubResource("Hit_9"), SubResource("Hit_10")])
+barrage_from = 2
+barrage_loop = 6
+barrage_exit = 2.66667

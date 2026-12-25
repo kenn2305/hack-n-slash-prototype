@@ -8,6 +8,7 @@ extends Resource
 @export var shake := 0.15
 @export var element: SlashElement
 @export var chains := false
+@export var stops_on_miss := false
 
 @export_group("Impact")
 @export var damage := 10
@@ -33,3 +34,26 @@ extends Resource
 @export var ground_height := 60.0
 @export var ground_grow_time := 0.18
 @export var ground_time := 0.7
+
+@export_group("Kick")
+@export var foot_paths: Array[PackedVector2Array] = []
+@export var beam_length := 0.0
+
+@export_group("Nunchaku")
+@export var blaze_size := 0.0
+
+@export_group("Spear")
+@export var thrust_length := 0.0
+@export var thrust_width := 0.0
+
+@export_group("Rush")
+@export var rush_distance := 0.0
+@export var rush_from := 0.0
+@export var rush_time := 0.2
+
+@export_group("Wave")
+@export var wave_hit: AttackHit
+@export var wave_reach := 0.0
+@export var wave_speed := 620.0
+@export var wave_height := 70.0
+@export var wave_start := Vector2(34.0, -42.0)

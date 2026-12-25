@@ -1,0 +1,203 @@
+[gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://d2sp1r1tw3pw"]
+
+[ext_resource type="Script" uid="uid://dtj5xcgq8aadx" path="res://src/gameplay/weapons/weapon.gd" id="1_weapon"]
+[ext_resource type="Script" uid="uid://dyd5gf7by4k7x" path="res://src/gameplay/weapons/attack_hit.gd" id="2_hit"]
+[ext_resource type="Resource" uid="uid://b4sp1whel3m2" path="res://src/vfx/elements/spirit_white.tres" id="e_spirit"]
+[ext_resource type="Resource" path="res://src/audio/voice_spirit_white.tres" id="v_voice"]
+
+[sub_resource type="Resource" id="Hit_1"]
+script = ExtResource("2_hit")
+strike_time = 0.25
+end_time = 0.333333
+swing_lead = 0.05
+lunge = 4
+shake = 0.1
+element = ExtResource("e_spirit")
+damage = 7
+knockback = 0.8
+push = 3
+hit_stop = 0.03
+center = Vector2(20, -47)
+radius = 68
+squash = 0.42
+claw_angles = null
+
+[sub_resource type="Resource" id="Hit_2"]
+script = ExtResource("2_hit")
+strike_time = 0.48
+end_time = 0.566667
+swing_lead = 0.05
+lunge = 4
+shake = 0.1
+element = ExtResource("e_spirit")
+damage = 7
+knockback = 0.8
+push = 3
+hit_stop = 0.03
+center = Vector2(20, -47)
+radius = 68
+squash = 0.42
+claw_angles = null
+
+[sub_resource type="Resource" id="Hit_3"]
+script = ExtResource("2_hit")
+strike_time = 0.9
+end_time = 1.2
+swing_lead = 0.05
+lunge = 8
+shake = 0.5
+element = ExtResource("e_spirit")
+damage = 24
+knockback = 2.4
+push = 12
+hit_stop = 0.11
+center = Vector2(28, -42)
+radius = 82
+squash = 0.46
+claw_angles = null
+
+[sub_resource type="Resource" id="Hit_4"]
+script = ExtResource("2_hit")
+strike_time = 1.31667
+end_time = 1.33333
+swing_lead = 0.05
+lunge = 0
+shake = 0.2
+element = ExtResource("e_spirit")
+damage = 4
+knockback = 0.6
+push = 1
+hit_stop = 0.022
+center = Vector2(30, -50)
+radius = 92
+squash = 0.42
+claw_angles = null
+
+[sub_resource type="Resource" id="Hit_5"]
+script = ExtResource("2_hit")
+strike_time = 1.45
+end_time = 1.46667
+swing_lead = 0.05
+lunge = 0
+shake = 0.2
+element = ExtResource("e_spirit")
+damage = 4
+knockback = 0.6
+push = 1
+hit_stop = 0.022
+center = Vector2(30, -50)
+radius = 92
+squash = 0.42
+claw_angles = null
+
+[sub_resource type="Resource" id="Hit_6"]
+script = ExtResource("2_hit")
+strike_time = 1.58333
+end_time = 1.6
+swing_lead = 0.05
+lunge = 0
+shake = 0.2
+element = ExtResource("e_spirit")
+damage = 4
+knockback = 0.6
+push = 1
+hit_stop = 0.022
+center = Vector2(30, -50)
+radius = 92
+squash = 0.42
+claw_angles = null
+
+[sub_resource type="Resource" id="Hit_7"]
+script = ExtResource("2_hit")
+strike_time = 1.71667
+end_time = 1.73333
+swing_lead = 0.05
+lunge = 0
+shake = 0.2
+element = ExtResource("e_spirit")
+damage = 4
+knockback = 0.6
+push = 1
+hit_stop = 0.022
+center = Vector2(30, -50)
+radius = 92
+squash = 0.42
+claw_angles = null
+
+[sub_resource type="Resource" id="Hit_8"]
+script = ExtResource("2_hit")
+strike_time = 1.85
+end_time = 1.86667
+swing_lead = 0.05
+lunge = 0
+shake = 0.2
+element = ExtResource("e_spirit")
+damage = 4
+knockback = 0.6
+push = 1
+hit_stop = 0.022
+center = Vector2(30, -50)
+radius = 92
+squash = 0.42
+claw_angles = null
+
+[sub_resource type="Resource" id="Hit_9"]
+script = ExtResource("2_hit")
+strike_time = 1.98333
+end_time = 2
+swing_lead = 0.05
+lunge = 0
+shake = 0.2
+element = ExtResource("e_spirit")
+damage = 4
+knockback = 0.6
+push = 1
+hit_stop = 0.022
+center = Vector2(30, -50)
+radius = 92
+squash = 0.42
+claw_angles = null
+
+[sub_resource type="Resource" id="Hit_10"]
+script = ExtResource("2_hit")
+strike_time = 2.11667
+end_time = 2.13333
+swing_lead = 0.05
+lunge = 0
+shake = 0.2
+element = ExtResource("e_spirit")
+damage = 4
+knockback = 0.6
+push = 1
+hit_stop = 0.022
+center = Vector2(30, -50)
+radius = 92
+squash = 0.42
+claw_angles = null
+
+[sub_resource type="Resource" id="Hit_11"]
+script = ExtResource("2_hit")
+strike_time = 2.25
+end_time = 2.26667
+swing_lead = 0.05
+lunge = 0
+shake = 0.2
+element = ExtResource("e_spirit")
+damage = 4
+knockback = 0.6
+push = 1
+hit_stop = 0.022
+center = Vector2(30, -50)
+radius = 92
+squash = 0.42
+claw_angles = null
+
+[resource]
+script = ExtResource("1_weapon")
+display_name = "Spirit (white)"
+clip = &"spirit_light"
+voice = ExtResource("v_voice")
+hits = Array[ExtResource("2_hit")]([SubResource("Hit_1"), SubResource("Hit_2"), SubResource("Hit_3"), SubResource("Hit_4"), SubResource("Hit_5"), SubResource("Hit_6"), SubResource("Hit_7"), SubResource("Hit_8"), SubResource("Hit_9"), SubResource("Hit_10"), SubResource("Hit_11")])
+barrage_from = 3
+barrage_loop = 7
+barrage_exit = 2.26667

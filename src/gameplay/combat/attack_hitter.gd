@@ -18,8 +18,19 @@ class Ground:
 	var struck: Array[Hurtbox] = []
 
 
+class Wave:
+	var weapon: Weapon
+	var source: AttackHit
+	var from := Vector2.ZERO
+	var dir := 1
+	var reach := 0.0
+	var gone := 0.0
+	var struck: Array[Hurtbox] = []
+
+
 var _freeze_id := 0
 var _grounds: Array[Ground] = []
+var _waves: Array[Wave] = []
 
 @onready var _player: Player = owner
 
@@ -40,10 +51,18 @@ func _physics_process(delta: float) -> void:
 		_strike_ground(ground)
 		if ground.age >= ground.source.ground_time:
 			_grounds.erase(ground)
+	for wave: Wave in _waves.duplicate():
+		_move_wave(wave, delta)
+		if wave.gone >= wave.reach:
+			_waves.erase(wave)
 
 
 func ground_box(hit: AttackHit, dir: int, reach: float) -> Rect2:
 	return Rect2(0.0, -hit.ground_height, reach * dir, hit.ground_height).abs()
+
+
+func wave_box(hit: AttackHit, dir: int, reach: float) -> Rect2:
+	return Rect2(hit.wave_start.x * dir, hit.wave_start.y - hit.wave_height * 0.5, reach * dir, hit.wave_height).abs()
 
 
 func hit_box(hit: AttackHit, dir: int, both_sides: bool) -> Rect2:
@@ -57,6 +76,8 @@ func _strike(weapon: Weapon, hit: AttackHit, both_sides: bool) -> void:
 	var dir := _player.facing
 	if hit.ground_hit != null and _player.is_on_floor():
 		_open_ground(weapon, hit, dir)
+	if hit.wave_hit != null:
+		_launch_wave(weapon, hit, dir)
 	var area := hit_box(hit, dir, both_sides)
 	var struck := _hurtboxes_in(area.size, Transform2D(0.0, _player.global_position + area.get_center()))
 	for hurtbox in struck:
@@ -92,6 +113,37 @@ func _strike_ground(ground: Ground) -> void:
 		var point := Vector2(hurtbox.global_position.x, ground.origin.y - ground.source.ground_height * 0.5)
 		hurtbox.struck.emit(hit, ground.dir, point)
 		_player.attack_landed.emit(ground.weapon, hit, point)
+	if landed:
+		_freeze(hit.hit_stop)
+
+
+func _launch_wave(weapon: Weapon, hit: AttackHit, dir: int) -> void:
+	var wave := Wave.new()
+	wave.weapon = weapon
+	wave.source = hit
+	wave.dir = dir
+	wave.from = _player.global_position + Vector2(hit.wave_start.x * dir, hit.wave_start.y)
+	var chest := Vector2(_player.global_position.x, wave.from.y)
+	var wall := _player.ray(chest, wave.from + Vector2(hit.wave_reach * dir, 0.0))
+	wave.reach = hit.wave_reach if wall.is_empty() else maxf((wall.position.x - wave.from.x) * dir, 0.0)
+	_waves.append(wave)
+	_player.wave_launched.emit(hit, wave.from, dir, wave.reach)
+
+
+func _move_wave(wave: Wave, delta: float) -> void:
+	var hit := wave.source.wave_hit
+	var before := wave.gone
+	wave.gone = minf(wave.gone + wave.source.wave_speed * delta, wave.reach)
+	var middle := wave.from + Vector2((before + wave.gone) * 0.5 * wave.dir, 0.0)
+	var landed := false
+	for hurtbox in _hurtboxes_in(Vector2(wave.gone - before + hit.radius, wave.source.wave_height), Transform2D(0.0, middle)):
+		if hurtbox in wave.struck:
+			continue
+		wave.struck.append(hurtbox)
+		landed = true
+		var point := Vector2(hurtbox.global_position.x, wave.from.y)
+		hurtbox.struck.emit(hit, wave.dir, point)
+		_player.attack_landed.emit(wave.weapon, hit, point)
 	if landed:
 		_freeze(hit.hit_stop)
 

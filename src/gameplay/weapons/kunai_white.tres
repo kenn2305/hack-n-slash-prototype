@@ -20,6 +20,7 @@ center = Vector2(14, -42)
 radius = 46.0
 squash = 0.7
 width = 0.34
+claw_angles = null
 
 [sub_resource type="Resource" id="Hit_2"]
 script = ExtResource("2_hit")
@@ -38,6 +39,7 @@ squash = 0.8
 arc_from_degrees = -80.0
 arc_to_degrees = 150.0
 width = 0.36
+claw_angles = null
 
 [sub_resource type="Resource" id="Hit_3"]
 script = ExtResource("2_hit")
@@ -57,6 +59,7 @@ squash = 0.8
 arc_from_degrees = 165.0
 arc_to_degrees = -110.0
 width = 0.46
+claw_angles = null
 
 [resource]
 script = ExtResource("1_weapon")

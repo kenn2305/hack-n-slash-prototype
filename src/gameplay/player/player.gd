@@ -9,6 +9,7 @@ signal attack_struck(weapon: Weapon, hit: AttackHit)
 signal blinked(weapon: Weapon, hit: AttackHit, from: Vector2, to: Vector2)
 signal leapt(weapon: Weapon, hit: AttackHit)
 signal path_cut(weapon: Weapon, from: Vector2, to: Vector2)
+signal wave_launched(hit: AttackHit, from: Vector2, dir: int, reach: float)
 signal weapon_swapped
 signal attack_landed(weapon: Weapon, hit: AttackHit, point: Vector2)
 
@@ -96,6 +97,10 @@ func select_weapon(index: int) -> void:
 	weapon_index = index
 	weapon_swapped.emit()
 	_update_label()
+
+
+func holds_attack() -> bool:
+	return Input.is_action_pressed(&"attack") and not _clicks_interface()
 
 
 func has_move_input() -> bool:

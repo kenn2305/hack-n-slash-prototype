@@ -7,6 +7,8 @@ extends VBoxContainer
 
 const _HIT_ROWS := [["Forward", "center:x", -40.0, 120.0], ["Height", "center:y", -140.0, 20.0], ["Radius", "radius", 10.0, 200.0], ["Squash", "squash", 0.1, 1.5]]
 const _GROUND_ROWS := [["Ground", "ground_reach", 0.0, 300.0], ["Tall", "ground_height", 10.0, 120.0]]
+const _WAVE_ROWS := [["Wave", "wave_reach", 0.0, 600.0], ["Tall", "wave_height", 10.0, 160.0]]
+const _RUSH_ROWS := [["Rush", "rush_distance", 1.0, 400.0]]
 const _BLINK_ROWS := [["Radius", "blink_range", 0.0, 500.0], ["Stop gap", "blink_gap", 16.0, 100.0]]
 const _LEDGE_ROWS := [["Forward", "ledge_reach", 0.0, 80.0], ["Bottom", "ledge_check_low", 0.0, 70.0], ["Top", "ledge_check_high", 20.0, 120.0]]
 const _MAGNET_ROWS := [["Height", "ledge_magnet_height", 0.0, 120.0]]
@@ -79,6 +81,10 @@ func _build() -> void:
 		_sliders(weapon.hits[overlay.hit_index], weapon, _HIT_ROWS)
 		if weapon.hits[overlay.hit_index].ground_hit != null:
 			_sliders(weapon.hits[overlay.hit_index], weapon, _GROUND_ROWS)
+		if weapon.hits[overlay.hit_index].wave_hit != null:
+			_sliders(weapon.hits[overlay.hit_index], weapon, _WAVE_ROWS)
+		if weapon.hits[overlay.hit_index].rush_distance > 0.0:
+			_sliders(weapon.hits[overlay.hit_index], weapon, _RUSH_ROWS)
 	if weapon.blink_range > 0.0 or weapon in _changed:
 		_header("Leap range" if weapon.path_hit != null else "Blink range", ZoneOverlay.BLINK)
 		if overlay.shown[ZoneOverlay.BLINK]:
@@ -116,8 +122,8 @@ func _switch(on: bool, kind: StringName) -> void:
 	_build.call_deferred()
 
 
-func _hit_picker(weapon: Weapon) -> HBoxContainer:
-	var row := HBoxContainer.new()
+func _hit_picker(weapon: Weapon) -> HFlowContainer:
+	var row := HFlowContainer.new()
 	var group := ButtonGroup.new()
 	for index in weapon.hits.size():
 		var button := _button("Hit %d" % (index + 1), _pick_hit.bind(index))

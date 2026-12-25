@@ -45,6 +45,7 @@ extends Resource
 @export var lunge_stop_distance := 10.0
 @export var air_attack_hang_hits := 2
 @export var air_attack_hang_brake := 7000.0
+@export var air_attack_hang_after := 0.08
 
 @export_group("Slam")
 @export var slam_buffer_time := 0.1

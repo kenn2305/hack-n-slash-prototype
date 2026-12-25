@@ -1,6 +1,18 @@
 [gd_scene format=3 uid="uid://buchxg0tch8se"]
 
 [ext_resource type="Script" uid="uid://dsj7xtvu33i7t" path="res://src/vfx/attack_vfx.gd" id="1_vfx"]
+[ext_resource type="Script" uid="uid://dsb2wv1h85u52" path="res://src/vfx/kick_vfx.gd" id="2_kick"]
+[ext_resource type="Script" uid="uid://c3a8qe350d2oh" path="res://src/vfx/nunchaku_vfx.gd" id="3_j6ona"]
+[ext_resource type="Script" uid="uid://dwne5sbkhxy7u" path="res://src/vfx/spear_vfx.gd" id="4_ptyyj"]
 
 [node name="AttackVfx" type="Node2D" unique_id=40680310]
 script = ExtResource("1_vfx")
+
+[node name="KickVfx" type="Node2D" parent="." unique_id=1885257150]
+script = ExtResource("2_kick")
+
+[node name="NunchakuVfx" type="Node2D" parent="." unique_id=1573059327]
+script = ExtResource("3_j6ona")
+
+[node name="SpearVfx" type="Node2D" parent="." unique_id=30720542]
+script = ExtResource("4_ptyyj")

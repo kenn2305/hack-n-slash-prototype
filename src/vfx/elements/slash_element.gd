@@ -1,7 +1,7 @@
 class_name SlashElement
 extends Resource
 
-enum Kind { WIND, WATER, ICE, FIRE, LAVA, GALE }
+enum Kind { WIND, WATER, ICE, FIRE, LAVA, GALE, BOLT, CHAIN, SPEAR, SPIRIT }
 
 @export var kind := Kind.WIND
 @export var core_color := Color.WHITE
@@ -16,8 +16,13 @@ enum Kind { WIND, WATER, ICE, FIRE, LAVA, GALE }
 @export var react_time := 0.6
 @export var burst_delay := 0.0
 @export var rift_time := 0.0
+@export var pictures: SpriteFrames
 
 @export_group("Sound")
 @export var swing_sound: AudioStream
 @export var hit_sound: AudioStream
 @export var react_sound: AudioStream
+
+
+func has_own_effects() -> bool:
+	return kind in [Kind.BOLT, Kind.CHAIN, Kind.SPEAR, Kind.SPIRIT]
