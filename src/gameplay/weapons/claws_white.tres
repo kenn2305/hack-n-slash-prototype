@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dtj5xcgq8aadx" path="res://src/gameplay/weapons/weapon.gd" id="1_weapon"]
 [ext_resource type="Script" uid="uid://dyd5gf7by4k7x" path="res://src/gameplay/weapons/attack_hit.gd" id="2_hit"]
+[ext_resource type="Resource" path="res://src/audio/voice_witch.tres" id="a_voice"]
 [ext_resource type="Resource" uid="uid://cmkmq0efoy1bf" path="res://src/vfx/elements/claw_white.tres" id="e_claw"]
 [ext_resource type="Resource" uid="uid://b8f5twprt32ag" path="res://src/audio/voice_girl.tres" id="v_voice"]
 
@@ -163,7 +164,7 @@ claw_angles = PackedFloat32Array(-3)
 
 [resource]
 script = ExtResource("1_weapon")
-display_name = "Claws (white)"
+display_name = "Claws"
 clip = &"claw_light"
 voice = ExtResource("v_voice")
 hits = Array[ExtResource("2_hit")]([SubResource("Hit_1"), SubResource("Hit_2"), SubResource("Hit_3"), SubResource("Hit_4"), SubResource("Hit_5"), SubResource("Hit_6"), SubResource("Hit_7"), SubResource("Hit_8")])
@@ -171,3 +172,4 @@ blink_range = 280.0
 blink_gap = 42.0
 leap_clip = &"claw_pounce"
 path_hit = SubResource("Hit_path")
+ascended_voice = ExtResource("a_voice")

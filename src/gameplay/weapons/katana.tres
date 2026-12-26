@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dtj5xcgq8aadx" path="res://src/gameplay/weapons/weapon.gd" id="1_weapon"]
 [ext_resource type="Script" uid="uid://dyd5gf7by4k7x" path="res://src/gameplay/weapons/attack_hit.gd" id="2_hit"]
+[ext_resource type="Resource" path="res://src/audio/voice_witch.tres" id="a_voice"]
 [ext_resource type="Resource" uid="uid://ty2ecve0wi8x" path="res://src/vfx/elements/ice.tres" id="e_ice"]
 [ext_resource type="Resource" uid="uid://clnd34jii057g" path="res://src/vfx/elements/water.tres" id="e_water"]
 [ext_resource type="Resource" uid="uid://dq0ackibddq5b" path="res://src/vfx/elements/wind.tres" id="e_wind"]
@@ -78,3 +79,4 @@ display_name = "Katana"
 clip = &"combo_light"
 voice = ExtResource("v_girl")
 hits = Array[ExtResource("2_hit")]([SubResource("Hit_1"), SubResource("Hit_2"), SubResource("Hit_3")])
+ascended_voice = ExtResource("a_voice")

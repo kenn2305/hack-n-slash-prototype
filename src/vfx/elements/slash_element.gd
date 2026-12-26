@@ -12,6 +12,8 @@ enum Kind { WIND, WATER, ICE, FIRE, LAVA, GALE, BOLT, CHAIN, SPEAR, SPIRIT }
 @export var glow_strength := 0.6
 @export var power := 1.0
 @export var claw := false
+@export var red := false
+@export var red_form: SlashElement
 @export var smoke_color := Color(0.42, 0.42, 0.47)
 @export var react_time := 0.6
 @export var burst_delay := 0.0

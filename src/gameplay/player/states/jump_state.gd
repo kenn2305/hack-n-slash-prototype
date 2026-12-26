@@ -6,10 +6,15 @@ func enter(msg: Dictionary = {}) -> void:
 	var s := p.stats
 	p.jump_buffer_left = 0.0
 	p.coyote_left = 0.0
-	if msg.get("air", false):
+	p.wall_run_again = p.wall_dir != 0
+	if msg.get("wall", false):
+		p.kick_off_wall()
+	elif msg.get("air", false):
 		p.velocity.y = -s.air_jump_velocity()
 		p.air_jumps_left -= 1
 		p.air_jumped.emit()
+	elif msg.has("push"):
+		p.velocity.y = minf(p.velocity.y, -msg.push)
 	else:
 		p.velocity.y = -s.jump_velocity()
 	p.apply_gravity(p.get_physics_process_delta_time())

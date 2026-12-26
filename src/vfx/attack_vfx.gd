@@ -29,6 +29,9 @@ const _SPECK := preload("res://src/vfx/elements/shaders/speck.gdshader")
 const _SHARD := preload("res://src/vfx/elements/shaders/shard.gdshader")
 const _WARP := preload("res://src/vfx/warp.gdshader")
 const _ARC_MARGIN := 1.4
+const _WHITE_PARTS := {
+	&"white_color": Color.WHITE, &"cyan_color": Color(0.36, 0.96, 1.0), &"deep_color": Color(0.16, 0.72, 0.92), &"body_color": Color(0.36, 0.96, 1.0),
+}
 const _GHOST_DELAY := 0.034
 const _STRIP_HEIGHT := 0.5
 const _FLOOR_STEP := 0.25
@@ -55,10 +58,8 @@ const _GROUND_BELOW := 16.0
 @export var claw_depth := 0.3
 @export var cross_radius := 130.0
 @export var cross_depth := 0.17
-@export var rift_reach := 58.0
-@export var last_rift_reach := 80.0
 @export var rift_layer := 0.6
-@export var path_rift_width := 8.0
+@export var path_rift_width := 5.5
 @export var void_cut_time := 0.6
 @export var path_sparks := 7
 
@@ -93,9 +94,11 @@ var _lick: Speck
 var _star: Speck
 var _plus: Speck
 var _ice := make_material(_ICE, {})
+var _gem := make_material(_SHARD, {})
+var _flame := make_material(_LICK, {})
 var _splinter := make_material(_ICE, {&"cyan_color": Color.WHITE, &"deep_color": Color(0.7, 1.0, 1.0)})
 var _rock := make_material(_CRYSTAL, {
-	&"light_color": Color(0.2, 0.12, 0.09), &"shade_color": Color(0.04, 0.025, 0.025), &"base_color": Color(1.0, 0.5, 0.08), &"base_reach": 0.3,
+	&"light_color": Color(0.14, 0.14, 0.18), &"shade_color": Color(0.025, 0.025, 0.035), &"base_color": Color(1.0, 0.5, 0.08), &"base_reach": 0.3,
 })
 var _shrink := curve([Vector2(0.0, 1.0), Vector2(1.0, 0.0)])
 var _swell := curve([Vector2(0.0, 0.4), Vector2(0.35, 1.0), Vector2(1.0, 1.0)])
@@ -105,15 +108,14 @@ var _swell := curve([Vector2(0.0, 0.4), Vector2(0.35, 1.0), Vector2(1.0, 1.0)])
 
 
 func _ready() -> void:
-	var gem := make_material(_SHARD, {})
 	_spark = Speck.new(Vector2(0.04, 0.26), make_material(_SPECK, {}))
 	_drop = Speck.new(Vector2(0.19, 0.19), make_material(_SPECK, {&"round_shape": true}))
-	_shard = Speck.new(Vector2(0.4, 0.45), gem)
-	_shard_long = Speck.new(Vector2(0.18, 0.5), gem)
-	_rock_bit = Speck.new(Vector2(0.18, 0.18), make_material(_SHARD, {&"body_color": Color(0.12, 0.07, 0.06), &"white_color": Color(1.0, 0.5, 0.08)}))
+	_shard = Speck.new(Vector2(0.4, 0.45), _gem)
+	_shard_long = Speck.new(Vector2(0.18, 0.5), _gem)
+	_rock_bit = Speck.new(Vector2(0.18, 0.18), make_material(_SHARD, {&"body_color": Color(0.08, 0.08, 0.1), &"white_color": Color(1.0, 0.5, 0.08)}))
 	_cloud = Speck.new(Vector2.ONE, make_material(_CLOUD, {}))
 	_smoke = Speck.new(Vector2.ONE, make_material(_SOFT_SMOKE, {}))
-	_lick = Speck.new(Vector2(0.8, 1.5), make_material(_LICK, {}))
+	_lick = Speck.new(Vector2(0.8, 1.5), _flame)
 	_star = Speck.new(Vector2(0.34, 0.34), make_material(_SPARKLE, {}))
 	_plus = Speck.new(Vector2(0.17, 0.17), make_material(_SPARKLE, {&"plus": true}))
 	_player.attack_swung.connect(_on_attack_swung)
@@ -144,6 +146,7 @@ func _on_attack_struck(weapon: Weapon, hit: AttackHit) -> void:
 	var at := to_units(_player.global_position)
 	var middle := to_units(_player.global_position + Vector2(hit.center.x * dir, hit.center.y), front_offset)
 	following = not _player.is_on_floor()
+	_tint_parts(element)
 	_slash(hit, dir)
 	light(at + Vector3(1.2 * dir, 1.8, 1.6), element.mid_color, light_energy * 0.5 * element.power, element.slash_time)
 	match element.kind:
@@ -172,9 +175,10 @@ func _on_attack_landed(weapon: Weapon, hit: AttackHit, point: Vector2) -> void:
 	var dir := _player.facing
 	var element := hit.element
 	var at := to_units(point, 1.1)
+	_tint_parts(element)
 	light(at, element.mid_color, light_energy * element.power, 0.18)
 	if element.claw:
-		_claw_impact(hit, at, dir, hit != weapon.path_hit)
+		_claw_impact(hit, at, dir)
 		return
 	match element.kind:
 		SlashElement.Kind.WIND:
@@ -196,8 +200,24 @@ func _on_attack_landed(weapon: Weapon, hit: AttackHit, point: Vector2) -> void:
 			_gale_impact(element, at, dir, hit == weapon.hits.back())
 
 
+func _tint_parts(element: SlashElement) -> void:
+	var colors: Dictionary = _WHITE_PARTS
+	if element.red:
+		colors = _red_parts(element)
+	for material: ShaderMaterial in [_ice, _gem, _flame]:
+		for part: StringName in colors:
+			material.set_shader_parameter(part, colors[part])
+	for part: StringName in [&"core_color", &"mid_color", &"edge_color"]:
+		_flame.set_shader_parameter(part, element.get(part))
+	_splinter.set_shader_parameter(&"white_color", colors[&"white_color"])
+	_splinter.set_shader_parameter(&"cyan_color", element.core_color if element.red else Color.WHITE)
+	_splinter.set_shader_parameter(&"deep_color", element.mid_color if element.red else Color(0.7, 1.0, 1.0))
+	_rock.set_shader_parameter(&"base_color", element.mid_color)
+	(_rock_bit.material as ShaderMaterial).set_shader_parameter(&"white_color", element.mid_color)
+
+
 func _on_state_changed(_from: StringName, to: StringName) -> void:
-	if to in [&"Dash", &"LedgeHang"]:
+	if to in [&"Dodge", &"LedgeHang"]:
 		leave_behind()
 
 
@@ -215,7 +235,7 @@ func _on_blinked(weapon: Weapon, hit: AttackHit, from: Vector2, to: Vector2) -> 
 	light(start, element.mid_color, light_energy * 0.6, 0.2)
 	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	for i in afterimage_count:
-		tween.tween_callback(_afterimage.bind(element))
+		tween.tween_callback(afterimage.bind(element))
 		tween.tween_interval(weapon.blink_time / afterimage_count)
 	tween.tween_callback(_blink_arrive.bind(element, end, dir))
 
@@ -228,7 +248,7 @@ func _on_leapt(weapon: Weapon, hit: AttackHit) -> void:
 	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	for i in leap_images:
 		tween.tween_interval(weapon.leap_time / (leap_images + 1.0))
-		tween.tween_callback(_afterimage.bind(element))
+		tween.tween_callback(afterimage.bind(element))
 
 
 func _on_path_cut(weapon: Weapon, from: Vector2, to: Vector2) -> void:
@@ -275,7 +295,7 @@ func _blink_arrive(element: SlashElement, at: Vector3, dir: int) -> void:
 	_sprite.create_tween().tween_property(_sprite, "modulate", Color.WHITE, 0.14)
 
 
-func _afterimage(element: SlashElement) -> void:
+func afterimage(element: SlashElement) -> void:
 	var material := make_material(_AFTERIMAGE, {&"mid_color": element.mid_color, &"edge_color": element.edge_color})
 	var ghost := Sprite2D.new()
 	ghost.texture = _sprite.sprite_frames.get_frame_texture(_sprite.animation, _sprite.frame)
@@ -291,10 +311,12 @@ func _afterimage(element: SlashElement) -> void:
 	tween.tween_callback(ghost.queue_free)
 
 
-func _on_slammed(_hit: AttackHit) -> void:
+func _on_slammed(hit: AttackHit) -> void:
 	var at := to_units(_player.global_position, front_offset) + Vector3(0.0, 0.2, 0.0)
+	var size := hit.radius / _player.stats.slam_hit.radius
+	var element := _player.weapon().hits[0].element
 	for side: int in [-1, 1]:
-		burst(_cloud, at + Vector3(0.4 * side, 0.0, 0.0), 9, _clouds(Vector2(side, 0.22), 2.0, 9.0, 0.5, 0.95, 16.0))
+		burst(_cloud, at + Vector3(0.4 * side, 0.0, 0.0), roundi(9 * size), _dyed(_clouds(Vector2(side, 0.22), 2.0, 9.0 * size, 0.5, 0.95, 16.0), element))
 
 
 func _wind_swing(hit: AttackHit, at: Vector3, dir: int) -> void:
@@ -302,14 +324,14 @@ func _wind_swing(hit: AttackHit, at: Vector3, dir: int) -> void:
 	for i in 9:
 		var angle := deg_to_rad(lerpf(hit.arc_from_degrees, hit.arc_to_degrees, (i + 0.5) / 9.0))
 		var out := Vector2(cos(angle) * dir, sin(angle) * hit.squash)
-		burst(_cloud, at + Vector3(out.x, out.y, 0.0) * hit.radius / UNIT * 1.02 - Vector3(0.0, 0.0, 0.25), 2, _clouds(out + Vector2(-out.y, out.x) * dir * -0.5, 0.6, 2.2, 0.55, 0.75))
+		burst(_cloud, at + Vector3(out.x, out.y, 0.0) * hit.radius / UNIT * 1.02 - Vector3(0.0, 0.0, 0.25), 2, _dyed(_clouds(out + Vector2(-out.y, out.x) * dir * -0.5, 0.6, 2.2, 0.55, 0.75), element))
 	burst(_spark, at, 10, _sparks(element, Vector2(dir, 0.08), 14.0, 12.0, 24.0))
 
 
 func _wind_impact(element: SlashElement, at: Vector3, dir: int) -> void:
 	_ring(element, at, Vector2(1.7, 0.95), 0.35 * dir, 0.8, 0.4)
 	_ring(element, at + Vector3(0.0, 0.0, 0.05), Vector2(1.25, 1.35), -0.5 * dir, 0.75, 0.34)
-	burst(_cloud, at - Vector3(0.0, 0.0, 0.3), 12, _clouds(Vector2(0.6 * dir, 0.35), 1.5, 6.0, 0.6, 1.15, 100.0))
+	burst(_cloud, at - Vector3(0.0, 0.0, 0.3), 12, _dyed(_clouds(Vector2(0.6 * dir, 0.35), 1.5, 6.0, 0.6, 1.15, 100.0), element))
 	burst(_spark, at, 14, _sparks(element, Vector2(dir, 0.2), 45.0, 9.0, 20.0))
 
 
@@ -330,33 +352,12 @@ func _claw_swing(hit: AttackHit, dir: int, last: bool) -> void:
 	light(at, element.mid_color, light_energy * (0.9 if last else 0.5), element.slash_time)
 
 
-func _claw_impact(hit: AttackHit, at: Vector3, dir: int, tears: bool) -> void:
+func _claw_impact(hit: AttackHit, at: Vector3, dir: int) -> void:
 	var element := hit.element
 	for degrees in hit.claw_angles:
 		var angle := deg_to_rad(degrees)
 		burst(_spark, at, int(10.0 + 8.0 * hit.knockback), _sparks(element, Vector2(cos(angle) * dir, sin(angle)), 26.0, 8.0, 22.0).merged({&"lifetime": 0.35}, true))
 	burst(_drop, at, int(5.0 * hit.knockback), _floating(element, dir))
-	if tears and element.rift_time > 0.0:
-		_tear_space(hit, at, dir)
-
-
-func _tear_space(hit: AttackHit, at: Vector3, dir: int) -> void:
-	var element := hit.element
-	var last := hit.claw_angles.size() > 1
-	var reach := last_rift_reach if last else rift_reach
-	var size := Vector2.ONE * (reach * 2.0 + 48.0)
-	var first := deg_to_rad(hit.claw_angles[0])
-	var second := deg_to_rad(hit.claw_angles[-1])
-	var look := _look(element).merged({
-		&"dark_color": element.dark_color, &"size": size, &"reach": reach, &"wide": 10.0 if last else 7.0, &"seed": randf() * 50.0,
-		&"angles": Vector2(atan2(-sin(first), cos(first) * dir), atan2(-sin(second), cos(second) * dir)),
-	})
-	var time := element.rift_time * (1.3 if last else 1.0)
-	quad(make_material(_RIFT, look), Transform2D.IDENTITY, size * 0.5 / UNIT, Vector3(at.x, at.y, rift_layer), time)
-	burst(_drop, Vector3(at.x, at.y, rift_layer), 26 if last else 14, _floating(element, dir).merged({
-		&"lifetime": time * 0.7, &"explosiveness": 0.2, &"emission_sphere_radius": reach / UNIT, &"gravity": Vector2.ZERO, &"spread": 180.0,
-		&"initial_velocity_min": 0.0, &"initial_velocity_max": 0.5, &"radial_accel_min": -8.0 * UNIT, &"radial_accel_max": -3.0 * UNIT, &"scale_amount_max": 0.8,
-	}, true))
 
 
 func _gale_swing(hit: AttackHit, at: Vector3, dir: int, last: bool) -> void:
@@ -385,6 +386,10 @@ func _gale_impact(element: SlashElement, at: Vector3, dir: int, last: bool) -> v
 		var size := lerpf(0.65, 1.7, level)
 		var spot := at + Vector3(0.25 * dir * level, twister_height * (level - 0.45), 0.02 * i)
 		_ring(element, spot, Vector2(size, size * 0.34), 0.14 * dir, 0.8, 0.42, 0.025 * i)
+
+
+func _dyed(options: Dictionary, element: SlashElement) -> Dictionary:
+	return options.merged(_smoke_look(element), true) if element.red else options
 
 
 func _smoke_look(element: SlashElement) -> Dictionary:
@@ -423,11 +428,11 @@ func _ice_path(element: SlashElement, at: Vector3, dir: int, length: float) -> v
 		_spike(_splinter, spot, randf_range(1.2, 1.5) * side * dir, randf_range(0.7, 1.4), 0.05, 0.02 * t * spike_count, spike_hold * 0.7)
 	var middle := at + Vector3((0.8 + spike_reach * 0.6) * dir, 0.6, -0.5)
 	_ground_strip(element, at + Vector3(0.3 * dir, 0.0, 0.0), 0.0 if dir > 0 else length, length if dir > 0 else 0.0, 0.95, {&"origin": -dir, &"open_time": 0.25})
-	burst(_smoke, middle, 14, _smokes(Color(0.72, 0.76, 0.82), Vector2(-0.3 * dir, 1.0), spike_reach * 0.4))
+	burst(_smoke, middle, 14, _smokes(element.smoke_color if element.red else Color(0.72, 0.76, 0.82), Vector2(-0.3 * dir, 1.0), spike_reach * 0.4))
 	burst(_star, middle + Vector3(0.0, 0.5, 1.2), 14, {
 		&"lifetime": 0.9, &"explosiveness": 0.6, &"emission_shape": CPUParticles2D.EMISSION_SHAPE_RECTANGLE, &"emission_rect_extents": Vector2(spike_reach * 0.5, 0.7),
 		&"direction": Vector2(0.0, 1.0), &"spread": 40.0, &"gravity": Vector2.ZERO, &"initial_velocity_min": 0.2, &"initial_velocity_max": 1.1,
-		&"scale_amount_min": 0.35, &"scale_amount_max": 1.2, &"scale_amount_curve": _shrink, &"color": Color.WHITE,
+		&"scale_amount_min": 0.35, &"scale_amount_max": 1.2, &"scale_amount_curve": _shrink, &"color": element.core_color if element.red else Color.WHITE,
 	})
 	burst(_shard, at + Vector3((0.6 + spike_reach * 0.8) * dir, 1.2, 0.4), 16, _shards(dir, 5.0, 14.0))
 
@@ -464,7 +469,7 @@ func _erupt(element: SlashElement) -> void:
 		&"lifetime": 0.9, &"direction": Vector2(0.0, 1.0), &"spread": 26.0, &"emission_sphere_radius": 0.5, &"gravity": Vector2(0.0, -28.0),
 		&"initial_velocity_min": 8.0, &"initial_velocity_max": 18.0, &"scale_amount_min": 0.7, &"scale_amount_max": 2.0, &"scale_amount_curve": _shrink, &"color_ramp": _ramp(element),
 	})
-	burst(_smoke, ground + Vector3(0.0, 1.0, -0.6), 12, _smokes(Color(0.3, 0.24, 0.24), Vector2(0.0, 1.0), 1.2))
+	burst(_smoke, ground + Vector3(0.0, 1.0, -0.6), 12, _smokes(element.smoke_color if element.red else Color(0.3, 0.24, 0.24), Vector2(0.0, 1.0), 1.2))
 	for side: int in [-1, 1]:
 		_rock_line(element, ground, side)
 	_burning_ground(look, ground)
@@ -533,7 +538,8 @@ func _ring(element: SlashElement, at: Vector3, extents: Vector2, angle: float, w
 
 
 func _look(element: SlashElement) -> Dictionary:
-	return {&"core_color": element.core_color, &"mid_color": element.mid_color, &"edge_color": element.edge_color, &"energy": energy, &"seed": randf() * 50.0}
+	var look := {&"core_color": element.core_color, &"mid_color": element.mid_color, &"edge_color": element.edge_color, &"energy": energy, &"seed": randf() * 50.0}
+	return look.merged({&"blade_color": element.core_color}) if element.red else look
 
 
 func _ramp(element: SlashElement) -> Gradient:

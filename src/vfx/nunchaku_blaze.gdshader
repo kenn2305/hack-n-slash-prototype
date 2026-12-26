@@ -25,24 +25,28 @@ float cloud(vec2 p) {
 	return noise(p) * 0.5 + noise(p * 2.1 + 7.3) * 0.3 + noise(p * 4.3 + 3.1) * 0.2;
 }
 
-vec4 swoosh(vec2 at, float seed, float gone, float power) {
-	float strand = noise(vec2(at.x * 2.5 + seed, at.y * 11.0 + seed)) * 0.6 + noise(vec2(at.x * 5.0 - seed, at.y * 23.0)) * 0.4;
-	float torn = cloud(vec2(at.x * 7.0 - gone * 4.0 + seed, at.y * 2.6 + seed));
-	float keep = at.x * 0.75 + torn * 0.6 - gone * 1.35;
-	float body = smoothstep(0.0, 0.22, at.y - (1.0 - at.x) * 0.25 * torn) * smoothstep(1.0, 0.82, at.y + (1.0 - at.x) * 0.5 * torn);
-	float cover = body * smoothstep(0.12, 0.2, keep);
-	float line = smoothstep(0.16, 0.0, abs(at.y - 0.72)) * smoothstep(0.1, 0.8, at.x);
-	float heat = clamp(line + smoothstep(0.62, 0.85, strand) * at.x * 0.8 + smoothstep(0.3, 0.13, keep) * 0.35 * (1.0 - gone), 0.0, 1.0);
-	vec3 paint = mix(mix(deep.rgb, soot.rgb, night * smoothstep(0.75, 0.3, strand)), mid.rgb, smoothstep(0.3, 0.75, strand + heat * 0.5 - night * 0.26));
-	paint = mix(paint, core.rgb * energy, heat * heat);
-	float solid = mix(0.45, 0.92, night) * (1.0 - heat * 0.6);
-	return vec4(paint * cover * power, cover * solid * power);
+vec4 blade(vec2 at, float seed, float gone, float power) {
+	float silk = noise(vec2(at.x * 2.2 - gone * 3.0 + seed, at.y * 7.0 + seed)) * 0.65 + noise(vec2(at.x * 3.5 - gone * 4.0, at.y * 15.0 - seed)) * 0.35;
+	float tail = smoothstep(gone * 1.15 - 0.1, gone * 1.15 + 0.5, at.x + (silk - 0.5) * 0.3) * smoothstep(1.0, 0.82, at.x);
+	float body = smoothstep(0.0, 0.6, at.y + (silk - 0.5) * 0.35 * (1.0 - at.x)) * smoothstep(1.0, 0.74, at.y);
+	float cover = tail * body * (1.0 - gone * gone);
+	float heat = smoothstep(0.35, 0.8, at.y + (silk - 0.5) * 0.3) * (0.35 + 0.65 * sin(at.x * 2.6)) * (1.0 - gone * 0.6);
+	vec3 paint = mix(mix(deep.rgb, soot.rgb, night), mid.rgb, smoothstep(0.12 + 0.3 * night, 0.6 + 0.12 * night, heat));
+	paint = mix(paint, core.rgb * energy, smoothstep(0.55 + 0.2 * night, 1.0 + 0.05 * night, heat));
+	return vec4(paint * cover * power, cover * mix(0.92, 0.98, night) * power);
+}
+
+vec4 aura(vec2 at, float gone, float power) {
+	float side = at.y * 2.0 - 1.0;
+	float soft = exp(-side * side * 5.0) * (1.0 - side * side);
+	float along = smoothstep(gone, gone + 0.7, at.x) * smoothstep(1.0, 0.8, at.x);
+	return vec4(mix(deep.rgb, mid.rgb, soft) * soft * along * (1.0 - gone) * power, 0.0);
 }
 
 vec4 line_light(vec2 at, float power) {
 	float near = 1.0 - abs(at.y * 2.0 - 1.0);
 	float heat = near * power;
-	return vec4(mix(mid.rgb, core.rgb, heat) * heat * energy, heat * 0.25);
+	return vec4(mix(mid.rgb, core.rgb, heat) * heat * energy, heat * 0.75);
 }
 
 vec4 spike(vec2 at, float dark, float gone, float power) {
@@ -52,31 +56,8 @@ vec4 spike(vec2 at, float dark, float gone, float power) {
 	float cover = smoothstep(0.0, edge, reach - side) * power;
 	float rim = smoothstep(edge * 2.5, 0.0, reach - side);
 	vec3 bright = mix(mid.rgb, core.rgb, 1.0 - at.x * 0.7) * mix(energy, 0.9, at.x);
-	vec3 paint = mix(bright, mix(soot.rgb * 0.8, mid.rgb, rim * 0.8), dark);
-	return vec4(paint * cover, cover * mix(0.6, 0.95, dark));
-}
-
-vec4 bubble(vec2 at, float seed, float gone, float power) {
-	float far = length(at);
-	float ray = noise(vec2(atan(at.y, at.x) * 5.0 + seed, far * 2.0 - gone * 3.0));
-	float rim = smoothstep(0.80, 0.94, far) * smoothstep(1.0, 0.95, far);
-	float open = gone * 1.15;
-	float inside = smoothstep(open - 0.25, open, far * 0.7 + ray * 0.35) * smoothstep(1.0, 0.9, far);
-	float heat = smoothstep(1.0 - gone, 0.0, far);
-	vec3 paint = mix(mix(mid.rgb, soot.rgb, night * 0.7 * smoothstep(0.35, 0.75, ray)), core.rgb * energy, heat * heat * (1.0 - gone));
-	float cover = (inside * (0.35 + 0.6 * heat) + rim * smoothstep(0.35, 0.7, ray + 0.25)) * power * (1.0 - gone * gone);
-	return vec4(paint * cover, cover * mix(0.3, 0.75, night));
-}
-
-vec4 wisp(vec2 at, float seed, float gone, float power) {
-	float wave = (noise(vec2(at.x * 2.0 - gone * 3.0, seed)) - 0.5) * 0.7 * (1.0 - at.x);
-	float side = abs(at.y + wave);
-	float body = cloud(vec2(at.x * 1.6 - gone * 2.0 + seed, at.y * 2.4)) + 0.5 - side * mix(2.6, 0.8, smoothstep(-1.0, 0.45, at.x)) - smoothstep(0.4, 1.0, at.x);
-	float level = 0.5 + gone * 0.5;
-	float cover = smoothstep(level, level + 0.05, body);
-	float inner = smoothstep(level + 0.12, level + 0.32, body);
-	vec3 paint = mix(mix(mid.rgb, deep.rgb, gone * 0.7), mix(mix(mid.rgb, core.rgb, 0.75), soot.rgb, night), inner);
-	return vec4(paint * cover * power, cover * power * mix(0.7, 0.95, night));
+	vec3 paint = mix(bright, mix(mix(deep.rgb, soot.rgb * 0.8, night), mid.rgb, rim * 0.6), dark);
+	return vec4(paint * cover, cover * mix(0.9, 1.0, dark));
 }
 
 vec4 smoke(vec2 at, float seed, float gone, float power) {
@@ -84,6 +65,10 @@ vec4 smoke(vec2 at, float seed, float gone, float power) {
 	float cover = smoothstep(0.35 + gone * 0.5, 0.75 + gone * 0.5, body) * smoothstep(1.0, 0.7, length(at)) * power;
 	vec3 paint = soot.rgb * mix(0.75, 1.0, noise(at * 3.0 + seed)) + mid.rgb * 0.12 * (1.0 - gone);
 	return vec4(paint * cover, cover);
+}
+
+vec4 mote(float warm, float power) {
+	return vec4(mix(mid.rgb, core.rgb, warm) * mix(1.1, energy, warm) * power, power);
 }
 
 void fragment() {
@@ -94,7 +79,7 @@ void fragment() {
 	float gone = COLOR.g;
 	float power = COLOR.a;
 	if (mode < 0.5) {
-		COLOR = swoosh(at, seed, gone, power);
+		COLOR = blade(at, seed, gone, power);
 	} else if (mode < 1.5) {
 		COLOR = line_light(at, power);
 	} else if (mode < 2.5) {
@@ -102,11 +87,11 @@ void fragment() {
 	} else if (mode < 3.5) {
 		float near = clamp(1.0 - length(middle), 0.0, 1.0);
 		COLOR = vec4(mix(mid.rgb, core.rgb, near * near * near) * near * near * near * power * energy, 0.0);
-	} else if (mode < 4.5) {
-		COLOR = bubble(middle, seed, gone, power);
-	} else if (mode < 5.5) {
-		COLOR = wisp(middle, seed, gone, power);
-	} else {
+	} else if (mode < 6.5) {
 		COLOR = smoke(middle, seed, gone, power);
+	} else if (mode > 7.5) {
+		COLOR = aura(at, gone, power);
+	} else {
+		COLOR = mote(COLOR.r, power);
 	}
 }

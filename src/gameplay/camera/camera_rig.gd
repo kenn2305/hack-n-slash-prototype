@@ -1,6 +1,8 @@
 class_name CameraRig
 extends Node2D
 
+const GROUP := &"camera_rig"
+
 @export var target: Player
 @export var focus_offset := Vector2(0.0, -43.0)
 @export var follow_speed_x := 7.0
@@ -30,10 +32,13 @@ var _punch := 0.0
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	if target != null:
 		target.attack_struck.connect(func(_weapon: Weapon, hit: AttackHit) -> void: shake(hit.shake))
 		target.slammed.connect(func(hit: AttackHit) -> void: shake(hit.shake))
 		target.attack_landed.connect(_on_attack_landed)
+		target.health.hurt.connect(func(_damage: int, _dir: int, heavy: bool) -> void: shake(0.8 if heavy else 0.45))
+		target.health.died.connect(shake.bind(1.0))
 	snap()
 
 

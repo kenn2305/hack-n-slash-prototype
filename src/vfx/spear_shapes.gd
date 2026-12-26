@@ -8,8 +8,6 @@ const FORCE_PAINT := preload("res://src/vfx/spear_force.gdshader")
 class Force:
 	extends KickShards.Splinters
 
-	const _FROZEN_PACE := 0.4
-
 	var loose_at := INF
 
 	func _init(element: SlashElement, ticks: float) -> void:
@@ -23,8 +21,7 @@ class Force:
 		material = paint
 
 	func _process(delta: float) -> void:
-		var pace := Engine.time_scale
-		super(delta if pace >= 1.0 else delta / maxf(pace, 0.01) * _FROZEN_PACE)
+		super(KickShapes.unfrozen(delta))
 		material.set_shader_parameter("flow", age)
 		if age >= loose_at and not top_level:
 			var spot := global_position
@@ -291,22 +288,23 @@ class Blade:
 class Rift:
 	extends Force
 
-	const _CUT := 7.0
-	const _WAIT := 4.0
+	const _CUT := 11.0
+	const _STAY := 34.0
+	const _START := PI * 2.1
+	const _WHOLE := PI * 2.22
+	const _SPIN := PI * 2.6
+	const _STEPS := 40
 
 	var _round: Vector2
 	var _behind: bool
-	var _from := PI * 1.12
-	var _to := -0.12
-	var _deep := 0.31
+	var _spun := 0.0
+	var _head := 0.0
 
-	func _init(element: SlashElement, dir: int, size: float, lead: float, floor_at: float, behind: bool) -> void:
-		super(element, lead * FPS + 34.0)
+	func _init(element: SlashElement, dir: int, size: float, floor_at: float, behind: bool, pattern: int) -> void:
+		super(element, _CUT + _STAY)
+		_seed = pattern
 		_behind = behind
 		if behind:
-			_from = PI * 2.1
-			_to = PI * 0.96
-			_deep = 0.26
 			z_index = -1
 		scale.x = dir
 		_round = Vector2(size, size * 0.3)
@@ -314,71 +312,88 @@ class Rift:
 
 	func _build() -> void:
 		reroll()
-		var now := tick() if _behind else tick() - _WAIT
-		if now < 0.0:
-			return
-		var run := 1.0 - pow(1.0 - clampf((now + 1.0) / _CUT, 0.0, 1.0), 2.0)
-		var whole := life * FPS - (0.0 if _behind else _WAIT)
-		var gone := clampf((now - _CUT) / (whole - _CUT), 0.0, 1.0)
-		var head := lerpf(_from, _to, run)
+		var now := tick()
+		var run := 1.0 - pow(1.0 - clampf((now + 1.0) / _CUT, 0.0, 1.0), 1.5)
+		var gone := clampf((now - _CUT) / _STAY, 0.0, 1.0)
+		_head = _START - _WHOLE * run
+		_spun = _SPIN * (1.0 - pow(1.0 - share(), 1.8))
 		var gape := minf(now / 5.0, 1.0) * (1.0 + 0.1 * sway(10.0, 0.0)) * (1.0 - pow(gone, 3.6))
-		thread(_arc(1.14 + 0.08 * gone, _from, head, 0.0), 6.0 * (1.0 - gone), 0.3, gone)
-		var outer := PackedVector2Array()
-		var inner := PackedVector2Array()
-		for i in 41:
-			var along := i / 40.0
-			var way := Vector2.from_angle(lerpf(_from, head, along))
-			var thick := _round.x * _deep * pow(sin(PI * clampf(along, 0.001, 0.999)), 0.7) * gape
-			var spot := way * _round
-			outer.append(Vector2(spot.x, minf(spot.y + thick * 0.55, ground - 2.0)))
-			inner.append(spot - Vector2(0.0, thick * 0.55))
-		sheet(outer, inner, Color(0.3, gone, 0.0, 1.0), 40.0)
-		for i in 5:
-			var wait := 3.0 + 2.5 * i
-			var born := clampf((now - wait) / 4.0, 0.0, 1.0)
-			if born > 0.0:
-				var middle := Vector2.from_angle(lerpf(_from, _to, 0.18 + 0.17 * i)) * _round + Vector2(0.0, chance(-16.0, 4.0))
-				var way := Vector2.from_angle(chance(-0.5, 0.32))
-				var long := _round.x * chance(0.3, 0.52) * born
+		_tear(gape, gone)
+		for i in 3:
+			_streak(1.1 + 0.09 * i + 0.08 * gone, _START - _WHOLE * run - _spun * 0.9 - i * 2.1, PI * lerpf(0.9, 0.55, gone) * minf(run * 1.4, 1.0), (8.0 - 1.5 * i) * (1.0 - gone), gone)
+		for i in 10:
+			var angle := _turned(i / 10.0 * TAU + chance(0.0, 0.3))
+			var middle := Vector2.from_angle(angle) * _round + Vector2(0.0, chance(-14.0, 6.0))
+			var way := Vector2.from_angle(chance(-0.4, 0.3))
+			var long := _round.x * chance(0.26, 0.46) * minf(now / 6.0, 1.0)
+			var own := chance(0.0, 1.0)
+			if _shown(angle) and long > 2.0:
 				var lift := way.orthogonal() * long * 0.17 * (1.0 - pow(gone, 1.8)) * (1.0 + 0.12 * sway(11.0, i * 2.0))
-				sheet(bow(middle - way * long, middle + lift, middle + way * long), bow(middle - way * long, middle - lift * 0.6, middle + way * long), Color(chance(0.0, 1.0), gone, 0.0, 1.0), 40.0)
-		if gone > 0.6:
-			thread(_arc(1.0, _from, head, 0.0), 6.0 * sin(PI * (gone - 0.6) / 0.4) + 1.0, 0.5, (gone - 0.6) * 1.6)
-		for i in 11:
-			var along := (i + chance(0.1, 0.9)) / 11.0
-			var angle := lerpf(_from, _to, along)
-			if angle < head:
-				continue
-			var up := -1.0 if i % 2 == 0 else 1.0
-			var at := Vector2.from_angle(angle) * _round
-			var reach := _round.x * chance(0.14, 0.34) * minf((now - 7.0 * along) / 5.0, 1.0)
-			if reach > 1.0:
-				_crack(at, Vector2(chance(-0.6, 0.6), up).normalized(), reach, chance(0.0, 1.0), gone)
-		for i in 13:
-			var along := (i + chance(0.0, 1.0)) / 13.0
-			var angle := lerpf(_from, _to, along)
-			if angle < head:
-				continue
+				sheet(bow(middle - way * long, middle + lift, middle + way * long), bow(middle - way * long, middle - lift * 0.6, middle + way * long), Color(own, gone, 0.0, 1.0), 40.0)
+		for i in 22:
+			var angle := _turned((i + chance(0.1, 0.9)) / 22.0 * TAU)
+			var way := Vector2(chance(-0.6, 0.6), -1.0 if i % 2 == 0 else 1.0).normalized()
+			var reach := _round.x * chance(0.14, 0.34) * minf(now / 8.0, 1.0)
+			_crack(Vector2.from_angle(angle) * _round, way, reach, chance(0.0, 1.0), gone, _shown(angle) and reach > 1.0)
+		for i in 26:
+			var angle := _turned((i + chance(0.0, 1.0)) / 26.0 * TAU)
 			var up := -1.0 if chance(0.0, 1.0) < 0.7 else 1.0
 			var drift := Vector2(chance(-12.0, 12.0), up * chance(12.0, 34.0)) * (1.0 - pow(1.0 - gone, 2.0))
-			var at := Vector2.from_angle(angle) * _round + Vector2(0.0, up * 7.0) + drift
-			_shard(at, chance(3.0, 7.5) * (1.0 - 0.6 * gone), chance(0.0, TAU) + age * chance(-4.0, 4.0), chance(0.0, 1.0), gone)
-		motes(10, Vector2(_round.x * 0.2, 0.0), Vector2(_round.x * 0.9, 16.0), Vector2(0.0, -22.0), gone)
+			var size := chance(3.0, 7.5) * (1.0 - 0.6 * gone)
+			var turn := chance(0.0, TAU) + age * chance(-4.0, 4.0)
+			var own := chance(0.0, 1.0)
+			if _shown(angle):
+				_shard(Vector2.from_angle(angle) * _round * 1.06 + Vector2(0.0, up * 7.0) + drift, size, turn, own, gone)
+		if not _behind:
+			motes(20, Vector2(0.0, 0.0), Vector2(_round.x, 24.0), Vector2(0.0, -22.0), gone)
 
-	func _arc(size: float, from: float, to: float, lift: float) -> PackedVector2Array:
-		var points := PackedVector2Array()
-		for i in 25:
-			var spot := Vector2.from_angle(lerpf(from, to, i / 24.0)) * _round * size
-			points.append(Vector2(spot.x, minf(spot.y - lift, ground - 2.0)))
-		return points
+	func _turned(angle: float) -> float:
+		return fposmod(angle - _spun, TAU)
 
-	func _crack(from: Vector2, way: Vector2, long: float, own: float, gone: float) -> void:
+	func _shown(angle: float) -> bool:
+		return (sin(angle) < 0.0) == _behind and angle > _head - TAU * float(angle > _START)
+
+	func _tear(gape: float, gone: float) -> void:
+		var from := PI * 2.06 if _behind else PI * 1.06
+		var to := maxf(PI * 0.94 if _behind else PI * -0.06, _head)
+		if to >= from - 0.05:
+			return
+		var tint := Color(0.3, gone, 0.0, 1.0)
+		for i in _STEPS + 1:
+			var angle := lerpf(from, to, float(i) / _STEPS)
+			var pointed := clampf((angle - _head) / 0.7, 0.0, 1.0) if _head > to - 0.01 else 1.0
+			var bulge := 1.0 + 0.4 * sin(2.0 * (angle + _spun))
+			var across := clampf(sin(PI * (from - angle) / (PI * 1.12)), 0.0, 1.0)
+			var thick := _round.x * (0.27 if _behind else 0.32) * pow(across, 0.7) * pointed * gape * bulge
+			var spot := Vector2.from_angle(angle) * _round
+			_spots.append_array([Vector2(spot.x, spot.y - thick * 0.55), Vector2(spot.x, minf(spot.y + thick * 0.55, ground - 2.0))])
+			_tints.append_array([tint, tint])
+			var along := 41.0 + (angle + _spun) / (PI * 1.2)
+			_uvs.append_array([Vector2(along, 0.0), Vector2(along, 1.0)])
+			if i > 0:
+				var at := _spots.size() - 2
+				_index.append_array([at - 2, at, at - 1, at, at + 1, at - 1])
+
+	func _streak(size: float, nose: float, long: float, wide: float, gone: float) -> void:
+		var part := PackedVector2Array()
+		for i in 49:
+			var angle := nose + long * i / 48.0
+			if (sin(angle) < 0.0) == _behind:
+				var spot := Vector2.from_angle(angle) * _round * size
+				part.append(Vector2(spot.x, minf(spot.y, ground - 2.0)))
+			elif part.size() > 0:
+				break
+		if part.size() > 3 and wide > 0.5:
+			thread(part, wide, 0.3, gone)
+
+	func _crack(from: Vector2, way: Vector2, long: float, own: float, gone: float, shown: bool) -> void:
 		var points := PackedVector2Array([from])
 		var at := from
 		for i in 4:
 			at += way.rotated(chance(-0.75, 0.75)) * long * 0.25
 			points.append(Vector2(at.x, minf(at.y, ground - 2.0)))
-		thread(points, 3.6 * (1.0 - 0.5 * gone), own, gone * 1.1)
+		if shown:
+			thread(points, 3.6 * (1.0 - 0.5 * gone), own, gone * 1.1)
 
 	func _shard(at: Vector2, size: float, turn: float, own: float, gone: float) -> void:
 		if at.y + size > ground:

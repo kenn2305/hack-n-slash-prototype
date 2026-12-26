@@ -8,8 +8,11 @@ func _ground_transitions() -> bool:
 		machine.transition_to(&"Fall")
 		return true
 	p.velocity.y = 0.0
-	if p.dash_buffer_left > 0.0 and p.can_dash():
-		machine.transition_to(&"Dash")
+	if p.dodge_buffer_left > 0.0 and p.can_dodge():
+		machine.transition_to(&"Dodge")
+		return true
+	if p.jump_buffer_left > 0.0 and p.drop_through():
+		machine.transition_to(&"Fall")
 		return true
 	if p.jump_buffer_left > 0.0:
 		machine.transition_to(&"Jump")

@@ -11,27 +11,28 @@
 [ext_resource type="Script" uid="uid://coecmd6khht6u" path="res://src/gameplay/player/states/run_state.gd" id="5_run"]
 [ext_resource type="Script" uid="uid://cmc4pq0ll4ete" path="res://src/gameplay/player/states/jump_state.gd" id="6_jump"]
 [ext_resource type="Resource" uid="uid://dx1w26dauckl2" path="res://src/gameplay/weapons/kunai_white.tres" id="6_mdkad"]
-[ext_resource type="Resource" uid="uid://cxt81hm5nneek" path="res://src/gameplay/weapons/kunai_red.tres" id="7_ch2no"]
 [ext_resource type="Script" uid="uid://cuckmxs47hec0" path="res://src/gameplay/player/states/fall_state.gd" id="7_fall"]
-[ext_resource type="Script" uid="uid://bx38gjhlr23os" path="res://src/gameplay/player/states/dash_state.gd" id="8_dash"]
+[ext_resource type="Script" uid="uid://bx38gjhlr23os" path="res://src/gameplay/player/states/dodge_state.gd" id="8_dash"]
 [ext_resource type="Resource" uid="uid://bd0d6eofdhvv5" path="res://src/gameplay/weapons/claws_white.tres" id="8_wm8do"]
-[ext_resource type="Resource" uid="uid://bi5kw1btjb41b" path="res://src/gameplay/weapons/claws_red.tres" id="9_8gay3"]
 [ext_resource type="Script" uid="uid://cf2467iprsi2s" path="res://src/gameplay/player/states/slam_state.gd" id="9_slam"]
 [ext_resource type="Resource" uid="uid://c4kickwh1te5a" path="res://src/gameplay/weapons/kicks_white.tres" id="10_474t2"]
 [ext_resource type="Script" uid="uid://b5h2kd0tgcip3" path="res://src/gameplay/player/states/ledge_hang_state.gd" id="10_ledge"]
-[ext_resource type="Resource" uid="uid://b7kickred2wx4" path="res://src/gameplay/weapons/kicks_red.tres" id="11_tfg6v"]
 [ext_resource type="Script" uid="uid://c2dt1sp3pop6y" path="res://src/gameplay/player/player_animator.gd" id="12_en18r"]
 [ext_resource type="Resource" uid="uid://b3nunwh1te6y" path="res://src/gameplay/weapons/nunchaku_white.tres" id="12_qdl3i"]
-[ext_resource type="Resource" uid="uid://c5nunred3b8t" path="res://src/gameplay/weapons/nunchaku_red.tres" id="13_rf80d"]
 [ext_resource type="Resource" uid="uid://d3sprwpwh1t6" path="res://src/gameplay/weapons/spear_white.tres" id="14_8cdij"]
-[ext_resource type="Resource" uid="uid://bw4sprwpred8" path="res://src/gameplay/weapons/spear_red.tres" id="15_2n50p"]
 [ext_resource type="Resource" uid="uid://d2sp1r1tw3pw" path="res://src/gameplay/weapons/spirit_white.tres" id="16_40ili"]
 [ext_resource type="Script" uid="uid://cxtnwd2nfsvas" path="res://src/gameplay/player/states/attack_state.gd" id="16_mdkad"]
-[ext_resource type="Resource" uid="uid://bx3sp1r1tr4d" path="res://src/gameplay/weapons/spirit_red.tres" id="17_otdnb"]
 [ext_resource type="PackedScene" uid="uid://buchxg0tch8se" path="res://src/vfx/attack_vfx.tscn" id="17_wdigr"]
 [ext_resource type="Script" uid="uid://ccqq0efbej3qe" path="res://src/vfx/spirit_vfx.gd" id="18_kd5nv"]
 [ext_resource type="Script" uid="uid://bse7wjacfbayr" path="res://src/gameplay/combat/attack_hitter.gd" id="18_ymqj1"]
 [ext_resource type="PackedScene" path="res://src/audio/player_audio.tscn" id="19_7c3x0"]
+[ext_resource type="Script" uid="uid://dvcejt8ctil6t" path="res://src/gameplay/player/states/wall_run_state.gd" id="27_6n1cf"]
+[ext_resource type="Script" uid="uid://b3im5qhn1fgv" path="res://src/gameplay/player/states/wall_slide_state.gd" id="28_085n0"]
+[ext_resource type="Script" uid="uid://bhua0475oin5w" path="res://src/gameplay/player/states/hurt_state.gd" id="29_1cn07"]
+[ext_resource type="Script" uid="uid://dswrvagy45x7t" path="res://src/gameplay/player/ascension.gd" id="29_kd5nv"]
+[ext_resource type="Script" uid="uid://c5e118h2yvd57" path="res://src/gameplay/player/states/dead_state.gd" id="30_6n1cf"]
+[ext_resource type="Script" uid="uid://brhcx3nscrhaw" path="res://src/gameplay/player/player_health.gd" id="31_085n0"]
+[ext_resource type="Script" uid="uid://cr5gc88fihj6" path="res://src/vfx/ascension_vfx.gd" id="32_kns14"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_body"]
 radius = 14.0
@@ -42,7 +43,7 @@ collision_layer = 2
 floor_snap_length = 8.0
 script = ExtResource("1_player")
 stats = ExtResource("2_stats")
-weapons = Array[ExtResource("3_wdigr")]([ExtResource("4_ymqj1"), ExtResource("5_7c3x0"), ExtResource("6_mdkad"), ExtResource("7_ch2no"), ExtResource("8_wm8do"), ExtResource("9_8gay3"), ExtResource("10_474t2"), ExtResource("11_tfg6v"), ExtResource("12_qdl3i"), ExtResource("13_rf80d"), ExtResource("14_8cdij"), ExtResource("15_2n50p"), ExtResource("16_40ili"), ExtResource("17_otdnb")])
+weapons = Array[ExtResource("3_wdigr")]([ExtResource("4_ymqj1"), ExtResource("5_7c3x0"), ExtResource("6_mdkad"), ExtResource("8_wm8do"), ExtResource("10_474t2"), ExtResource("12_qdl3i"), ExtResource("14_8cdij"), ExtResource("16_40ili")])
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1140065893]
 position = Vector2(0, -33)
@@ -86,11 +87,17 @@ script = ExtResource("6_jump")
 [node name="Fall" type="Node" parent="StateMachine" unique_id=377932774]
 script = ExtResource("7_fall")
 
-[node name="Dash" type="Node" parent="StateMachine" unique_id=1519544254]
+[node name="Dodge" type="Node" parent="StateMachine" unique_id=1519544254]
 script = ExtResource("8_dash")
 
 [node name="Slam" type="Node" parent="StateMachine" unique_id=362850750]
 script = ExtResource("9_slam")
+
+[node name="WallRun" type="Node" parent="StateMachine" unique_id=332968750]
+script = ExtResource("27_6n1cf")
+
+[node name="WallSlide" type="Node" parent="StateMachine" unique_id=320581756]
+script = ExtResource("28_085n0")
 
 [node name="LedgeHang" type="Node" parent="StateMachine" unique_id=681912733]
 script = ExtResource("10_ledge")
@@ -98,11 +105,26 @@ script = ExtResource("10_ledge")
 [node name="Attack" type="Node" parent="StateMachine" unique_id=652274975]
 script = ExtResource("16_mdkad")
 
+[node name="Hurt" type="Node" parent="StateMachine" unique_id=624345987]
+script = ExtResource("29_1cn07")
+
+[node name="Dead" type="Node" parent="StateMachine" unique_id=1999871038]
+script = ExtResource("30_6n1cf")
+
+[node name="Health" type="Node" parent="." unique_id=1451339257]
+script = ExtResource("31_085n0")
+
+[node name="Ascension" type="Node" parent="." unique_id=524468442]
+script = ExtResource("29_kd5nv")
+
 [node name="Animator" type="Node" parent="." unique_id=405407536 node_paths=PackedStringArray("sprite")]
 script = ExtResource("12_en18r")
 sprite = NodePath("../Visual/Sprite")
 
 [node name="AttackVfx" parent="." unique_id=184832414 instance=ExtResource("17_wdigr")]
+
+[node name="AscensionVfx" type="Node2D" parent="." unique_id=478021989]
+script = ExtResource("32_kns14")
 
 [node name="AttackHitter" type="Node2D" parent="." unique_id=359757419]
 script = ExtResource("18_ymqj1")

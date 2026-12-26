@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="SlashElement" format=3 uid="uid://cmkmq0efoy1bf"]
 
 [ext_resource type="Script" uid="uid://tha14nrjaq6w" path="res://src/vfx/elements/slash_element.gd" id="1_element"]
+[ext_resource type="Resource" uid="uid://b5m2rt1tmjs5d" path="res://src/vfx/elements/claw_red.tres" id="r_red"]
 [ext_resource type="AudioStream" uid="uid://xd6l1ioaxcdw" path="res://assets/audio/ice_shatter.wav" id="s_burst"]
 [ext_resource type="AudioStream" uid="uid://qyc5y1isg53r" path="res://assets/audio/hit_wind.wav" id="s_hit"]
 [ext_resource type="AudioStream" uid="uid://bv8rr01qxyh6b" path="res://assets/audio/swing_wind.wav" id="s_swing"]
@@ -14,6 +15,7 @@ slash_time = 0.3
 dark_color = Color(0.62, 0.82, 0.95, 0.55)
 glow_strength = 0.4
 claw = true
+red_form = ExtResource("r_red")
 smoke_color = Color(0.72, 0.84, 0.96, 1)
 react_time = 0.35
 burst_delay = 0.5

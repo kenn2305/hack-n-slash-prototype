@@ -34,10 +34,11 @@ func _on_swung(weapon: Weapon, hit: AttackHit) -> void:
 	if not draws(hit.element):
 		return
 	var grounded := _player.is_on_floor()
-	var lead := hit.swing_lead / weapon.pace
+	var lead := hit.swing_lead / _player.attack_pace(weapon)
 	if hit.thrust_length <= 0.0:
+		var pattern := randi()
 		for behind: bool in [true, false]:
-			_beside_player(SpearShapes.Rift.new(hit.element, _player.facing, sweep_size, lead, -hit.center.y if grounded else _NO_FLOOR, behind), Vector2(0.0, hit.center.y), lead)
+			_beside_player(SpearShapes.Rift.new(hit.element, _player.facing, sweep_size, -hit.center.y if grounded else _NO_FLOOR, behind, pattern), Vector2(0.0, hit.center.y), lead)
 		return
 	var from := axis_start(hit)
 	var free := _player.floor_reach(_player.global_position, _player.facing, hit.thrust_length + hit.lunge) if grounded else 0.0

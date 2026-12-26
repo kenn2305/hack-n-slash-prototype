@@ -5,6 +5,7 @@
 [ext_resource type="Resource" uid="uid://ck2rs48o4nms0" path="res://src/vfx/elements/fire_large.tres" id="e_fire_large"]
 [ext_resource type="Resource" uid="uid://ujtmll6ghbx1" path="res://src/vfx/elements/fire_small.tres" id="e_fire_small"]
 [ext_resource type="Resource" uid="uid://ctnvxyg0w8oyb" path="res://src/vfx/elements/lava.tres" id="e_lava"]
+[ext_resource type="Resource" uid="uid://b8f5twprt32ag" path="res://src/audio/voice_girl.tres" id="v_girl"]
 [ext_resource type="Resource" path="res://src/audio/voice_witch.tres" id="v_witch"]
 
 [sub_resource type="Resource" id="Hit_1"]
@@ -69,6 +70,6 @@ claw_angles = null
 script = ExtResource("1_weapon")
 display_name = "Greatsword"
 clip = &"combo_heavy"
-look = 1
-voice = ExtResource("v_witch")
+voice = ExtResource("v_girl")
 hits = Array[ExtResource("2_hit")]([SubResource("Hit_1"), SubResource("Hit_2"), SubResource("Hit_3")])
+ascended_voice = ExtResource("v_witch")

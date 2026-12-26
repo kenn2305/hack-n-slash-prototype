@@ -31,9 +31,9 @@ void fragment() {
 	float tongue = pow(lick, 2.2) * 0.2 * moon * (1.0 - progress * 0.5);
 	heat = depth < 0.0 ? (1.0 - outside / max(tongue, 0.003)) * 0.62 - burn * 0.8 : heat;
 
-	float blade = step(abs(depth - 0.05) * w, 0.016 * moon) * step(progress, 0.55);
+	float blade = 1.0 - smoothstep(0.6, 1.0, abs(depth - 0.12) * w / max(0.034 * moon * (1.0 - smoothstep(0.35, 0.75, progress)), 0.0001));
 	vec3 color = mix(edge_color.rgb, mid_color.rgb * 1.5, smoothstep(0.1, 0.34, heat));
 	color = mix(color, core_color.rgb * energy, smoothstep(0.42, 0.75, heat));
-	vec3 albedo = mix(color, vec3(1.0, 0.97, 0.85) * energy, blade);
+	vec3 albedo = mix(color, vec3(1.0) * energy, blade);
 	COLOR = vec4(albedo, max(smoothstep(0.06, 0.14, heat), blade) * step(0.0, along) * step(along, min(drawn, 1.0)) * step(r, 0.99));
 }

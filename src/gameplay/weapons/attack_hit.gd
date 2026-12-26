@@ -21,6 +21,7 @@ extends Resource
 @export var center := Vector2(13.0, -51.0)
 @export var radius := 64.0
 @export var squash := 1.0
+@export var both_sides := false
 @export_range(-180.0, 180.0) var tilt_degrees := 0.0
 @export var arc_from_degrees := 140.0
 @export var arc_to_degrees := -70.0

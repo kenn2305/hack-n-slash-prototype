@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dtj5xcgq8aadx" path="res://src/gameplay/weapons/weapon.gd" id="1_weapon"]
 [ext_resource type="Script" uid="uid://dyd5gf7by4k7x" path="res://src/gameplay/weapons/attack_hit.gd" id="2_hit"]
-[ext_resource type="Resource" path="res://src/vfx/elements/gale_red.tres" id="e_gale"]
+[ext_resource type="Resource" uid="uid://b7aikf1b7o8ld" path="res://src/vfx/elements/gale_red.tres" id="e_gale"]
 [ext_resource type="Resource" path="res://src/audio/voice_witch.tres" id="v_voice"]
 
 [sub_resource type="Resource" id="Hit_1"]
@@ -65,6 +65,7 @@ script = ExtResource("1_weapon")
 display_name = "Kunai (red)"
 clip = &"kunai_heavy"
 look = 1
+pace = 1.9
 voice = ExtResource("v_voice")
 hits = Array[ExtResource("2_hit")]([SubResource("Hit_1"), SubResource("Hit_2"), SubResource("Hit_3")])
 blink_range = 250.0

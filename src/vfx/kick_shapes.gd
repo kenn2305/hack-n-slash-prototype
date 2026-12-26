@@ -2,7 +2,12 @@ class_name KickShapes
 extends RefCounted
 
 const FPS := 60.0
+const _LONGEST_STEP := 1.0 / 30.0
 const WIND := preload("res://src/vfx/kick_wind.gdshader")
+
+
+static func unfrozen(delta: float) -> float:
+	return maxf(delta, minf(delta / maxf(Engine.time_scale, 0.01), _LONGEST_STEP))
 
 
 class Shape:

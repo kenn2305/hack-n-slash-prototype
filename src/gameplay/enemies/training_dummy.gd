@@ -1,6 +1,8 @@
 class_name TrainingDummy
 extends Node2D
 
+@export var max_health := 0
+
 @export_group("Sway")
 @export var tilt_stiffness := 190.0
 @export var tilt_damping := 9.0
@@ -17,6 +19,10 @@ extends Node2D
 
 @export_group("Feedback")
 @export var total_reset_time := 1.6
+@export var fall_time := 0.45
+@export var fade_time := 0.4
+
+var health := 0
 
 var _tilt := 0.0
 var _tilt_speed := 0.0
@@ -36,11 +42,15 @@ var _squash_tween: Tween
 @onready var _straw: CPUParticles2D = $Straw
 @onready var _total_label: Label = $TotalLabel
 @onready var _body: Sprite2D = $Pivot/Body
+@onready var _hurtbox: Hurtbox = $Hurtbox
+@onready var _health_bar: HealthBar = $HealthBar
 
 
 func _ready() -> void:
 	_total_label.text = ""
-	($Hurtbox as Hurtbox).struck.connect(_on_struck)
+	health = max_health
+	_health_bar.visible = max_health > 0
+	_hurtbox.struck.connect(_on_struck)
 
 
 func _physics_process(delta: float) -> void:
@@ -83,13 +93,13 @@ func _world_hit(from: Vector2, to: Vector2) -> bool:
 	return not get_world_2d().direct_space_state.intersect_ray(query).is_empty()
 
 
-func _on_struck(hit: AttackHit, dir: int, point: Vector2) -> void:
+func _on_struck(hit: AttackHit, damage: int, dir: int, point: Vector2) -> void:
 	_tilt_speed += dir * hit.knockback * tilt_kick
 	_slide_speed += dir * hit.knockback * slide_kick
 	_push_speed = dir * hit.push * push_fade
 	_air_speed = maxf(_air_speed, hit.launch)
 	_hits += 1
-	_total += hit.damage
+	_total += damage
 	_total_left = total_reset_time
 	_total_label.text = "%d hits   %d" % [_hits, _total]
 	_frozen_left = hit.element.react_time * 0.8 if hit.element.kind == SlashElement.Kind.ICE else 0.0
@@ -97,8 +107,34 @@ func _on_struck(hit: AttackHit, dir: int, point: Vector2) -> void:
 	_reaction.scratch(hit, dir, point, [_body])
 	if hit.element.kind in [SlashElement.Kind.WIND, SlashElement.Kind.GALE] and not hit.element.claw:
 		_throw_straw(hit, dir, point)
-	_show_damage(hit, dir, point)
+	DamageLabel.pop(self, hit, damage, dir, point)
 	_squash(hit)
+	if max_health > 0:
+		_lose_health(damage, dir)
+
+
+func _lose_health(damage: int, dir: int) -> void:
+	health = maxi(health - damage, 0)
+	_health_bar.show_part(float(health) / max_health)
+	if health == 0 and not _hurtbox.defeated:
+		_fall_apart(dir)
+
+
+func _fall_apart(dir: int) -> void:
+	_hurtbox.defeated = true
+	_hurtbox.collision_layer = 0
+	_health_bar.hide()
+	_total_label.hide()
+	set_physics_process(false)
+	_straw.global_position = _hurtbox.global_position
+	_straw.direction.x = absf(_straw.direction.x) * dir
+	_straw.amount = 40
+	_straw.restart()
+	var tween := create_tween()
+	tween.tween_property(_pivot, "rotation", dir * PI * 0.5, fall_time).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tween.parallel().tween_property(_pivot, "position", Vector2(_slide + dir * 14.0, -8.0), fall_time)
+	tween.tween_property(self, "modulate:a", 0.0, fade_time)
+	tween.tween_callback(queue_free)
 
 
 func _throw_straw(hit: AttackHit, dir: int, point: Vector2) -> void:
@@ -115,22 +151,3 @@ func _squash(hit: AttackHit) -> void:
 	_pivot.scale = Vector2(1.0 - amount, 1.0 + amount)
 	_squash_tween = create_tween()
 	_squash_tween.tween_property(_pivot, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-
-
-func _show_damage(hit: AttackHit, dir: int, point: Vector2) -> void:
-	var label := Label.new()
-	label.text = str(hit.damage)
-	label.z_index = 70
-	label.top_level = true
-	label.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	label.add_theme_font_size_override(&"font_size", 16 + hit.damage / 4)
-	label.add_theme_color_override(&"font_color", hit.element.core_color.lerp(hit.element.mid_color, 1.0 if hit.element.claw else 0.45))
-	label.add_theme_color_override(&"font_outline_color", Color.BLACK)
-	label.add_theme_constant_override(&"outline_size", 4)
-	add_child(label)
-	label.position = (point + Vector2(19.0 * dir, -29.0) - label.get_minimum_size() * 0.5).round()
-	var drift := Vector2(29.0 * dir + randf_range(-10.0, 10.0), -48.0)
-	var tween := label.create_tween().set_parallel()
-	tween.tween_property(label, "position", label.position + drift, 0.65).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	tween.tween_property(label, "modulate:a", 0.0, 0.25).set_delay(0.4)
-	tween.chain().tween_callback(label.queue_free)

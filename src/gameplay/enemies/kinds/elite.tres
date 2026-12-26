@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://c2hfrp6eaosrt"]
+
+[ext_resource type="Script" uid="uid://dgt53iqqstwkw" path="res://src/gameplay/enemies/enemy_stats.gd" id="1"]
+[ext_resource type="Script" uid="uid://ox684gboyw4b" path="res://src/gameplay/enemies/enemy_attack.gd" id="2"]
+[ext_resource type="Resource" path="res://assets/enemies/elite.tres" id="3"]
+[ext_resource type="AudioStream" uid="uid://dhj8mnp1e6vie" path="res://assets/audio/swing_fire_small.wav" id="4"]
+
+[sub_resource type="Resource" id="cleave"]
+script = ExtResource("2")
+clip = &"cleave"
+strikes = PackedFloat32Array(0.42)
+end_time = 1.15
+hold_time = 0.36
+warn_time = 0.32
+damage = 22
+heavy = true
+box = Rect2(-10, -112, 124, 112)
+shake = 0.35
+max_range = 112.0
+rush_distance = 60.0
+rush_from = 0.36
+rush_to = 0.46
+
+[sub_resource type="Resource" id="combo"]
+script = ExtResource("2")
+clip = &"combo"
+strikes = PackedFloat32Array(0.37, 0.78)
+end_time = 1.25
+hold_time = 0.28
+warn_time = 0.24
+damage = 14
+box = Rect2(-6, -100, 118, 98)
+max_range = 140.0
+rush_distance = 120.0
+rush_from = 0.29
+rush_to = 0.8
+
+[resource]
+script = ExtResource("1")
+display_name = "Executioner"
+rank = 1
+sheet = ExtResource("3")
+health = 260
+body_size = Vector2(40, 90)
+blood = Color(0.8, 0.2, 0.25, 1)
+chase_speed = 150.0
+clip_speed = 95.0
+sight = 380.0
+poise = 90
+stagger_time = 0.7
+push_share = 0.35
+attacks = Array[ExtResource("2")]([SubResource("cleave"), SubResource("combo")])
+pause_min = 0.45
+pause_max = 0.9
+swing_sound = ExtResource("4")

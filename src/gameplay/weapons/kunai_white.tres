@@ -2,7 +2,8 @@
 
 [ext_resource type="Script" uid="uid://dtj5xcgq8aadx" path="res://src/gameplay/weapons/weapon.gd" id="1_weapon"]
 [ext_resource type="Script" uid="uid://dyd5gf7by4k7x" path="res://src/gameplay/weapons/attack_hit.gd" id="2_hit"]
-[ext_resource type="Resource" path="res://src/vfx/elements/gale_white.tres" id="e_gale"]
+[ext_resource type="Resource" uid="uid://cxt81hm5nneek" path="res://src/gameplay/weapons/kunai_red.tres" id="a_red"]
+[ext_resource type="Resource" uid="uid://d3vyubnqw6crh" path="res://src/vfx/elements/gale_white.tres" id="e_gale"]
 [ext_resource type="Resource" uid="uid://b8f5twprt32ag" path="res://src/audio/voice_girl.tres" id="v_voice"]
 
 [sub_resource type="Resource" id="Hit_1"]
@@ -63,9 +64,10 @@ claw_angles = null
 
 [resource]
 script = ExtResource("1_weapon")
-display_name = "Kunai (white)"
+display_name = "Kunai"
 clip = &"kunai_light"
 voice = ExtResource("v_voice")
 hits = Array[ExtResource("2_hit")]([SubResource("Hit_1"), SubResource("Hit_2"), SubResource("Hit_3")])
 blink_range = 250.0
 blink_height = 150.0
+ascended = ExtResource("a_red")

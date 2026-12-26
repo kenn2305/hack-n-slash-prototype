@@ -118,7 +118,6 @@ class Rush:
 		way = dir
 		grow = ticks
 		super(element, ticks + _LEAVE)
-		z_index = -1
 		scale.x = dir
 		for i in 60:
 			var kind: int = [BLACK, RED, GREY, RED, BLACK, WHITE][i % 6]
@@ -173,8 +172,10 @@ class Nose:
 class Stomp:
 	extends Splinters
 
-	const _STAY := 7.0
-	const _TILT := -0.1
+	const _FLIGHT := 9.0
+	const _WAVE := 6.0
+	const _STAY := 15.0
+	const _TILT := -0.05
 
 	var reach := 165.0
 	var _pieces: Array[Dictionary] = []
@@ -182,44 +183,52 @@ class Stomp:
 
 	func _init(element: SlashElement, length: float, dir: int, floor_at: float) -> void:
 		reach = length
-		super(element, 36.0)
+		super(element, 42.0)
 		ground = floor_at - 1.0
 		scale.x = dir
 		for i in 12:
 			var far := randf_range(0.1, 0.95)
-			_puffs.append(Vector4(far * reach, randf_range(-36.0, 30.0) * far - 4.0, randf_range(24.0, 42.0), randf_range(20.0, 75.0)))
-		_add(16, BLACK, 48.0, Vector2(90.0, 170.0), Vector2(10.0, 24.0))
-		_add(14, GREY, 58.0, Vector2(30.0, 80.0), Vector2(4.0, 9.0))
-		_add(18, RED, 40.0, Vector2(70.0, 160.0), Vector2(7.0, 20.0))
-		_add(12, BLACK, 52.0, Vector2(40.0, 100.0), Vector2(4.0, 10.0))
-		_add(16, WHITE, 46.0, Vector2(40.0, 130.0), Vector2(2.5, 7.0))
-		_add(14, RED, 56.0, Vector2(25.0, 80.0), Vector2(3.0, 8.0))
+			_puffs.append(Vector4(far * reach, randf_range(-32.0, 28.0) * far, randf_range(24.0, 40.0), randf_range(40.0, 110.0)))
+		_add(18, BLACK, 0.27, Vector2(70.0, 140.0), Vector2(10.0, 22.0))
+		_add(12, GREY, 0.3, Vector2(30.0, 80.0), Vector2(4.0, 9.0))
+		_add(22, RED, 0.24, Vector2(60.0, 140.0), Vector2(7.0, 18.0))
+		_add(18, WHITE, 0.22, Vector2(40.0, 120.0), Vector2(2.5, 7.0))
+		_add(18, RED, 0.3, Vector2(25.0, 80.0), Vector2(3.0, 8.0))
 
-	func _add(count: int, kind: int, tall: float, long: Vector2, wide: Vector2) -> void:
+	func _add(count: int, kind: int, spread: float, long: Vector2, wide: Vector2) -> void:
 		for i in count:
 			var lane := (i + randf_range(0.1, 0.9)) / count * 2.0 - 1.0
-			var far := randf_range(0.2, 0.9) * (1.0 - 0.3 * absf(lane))
-			_pieces.append({at = Vector2(reach * far, lane * tall * (0.35 + 0.8 * far) - 7.0), tilt = _TILT + lane * 0.24 + randf_range(-0.06, 0.06), long = randf_range(long.x, long.y), wide = randf_range(wide.x, wide.y), kind = kind, own = randf(), late = randf_range(0.0, 0.5), fast = randf_range(30.0, 130.0)})
+			var late := randf()
+			_pieces.append({way = Vector2.from_angle(_TILT + lane * spread), far = reach * lerpf(1.1, 0.45, late) * (1.0 - 0.2 * absf(lane)), wait = late * _WAVE, long = randf_range(long.x, long.y), wide = randf_range(wide.x, wide.y), kind = kind, own = randf(), late = randf_range(0.0, 0.5), fast = randf_range(30.0, 95.0)})
+
+	func _process(delta: float) -> void:
+		super(KickShapes.unfrozen(delta))
 
 	func _build() -> void:
-		var out := 0.7 if tick() < 1.0 else 1.0 + 0.14 * exp(-(tick() - 1.0) * 0.4)
-		var leave := clampf((tick() - _STAY) / (life * KickShapes.FPS - _STAY), 0.0, 1.0)
-		var drift := 1.0 - exp(-age * 5.0)
-		var flash := exp(-tick() * 0.3)
+		var over := clampf((tick() - _STAY) / (life * KickShapes.FPS - _STAY), 0.0, 1.0)
+		var front := reach * _shot(tick() + 1.0)
 		for i in _puffs.size():
 			var piece := _puffs[i]
-			puff(Vector2(piece.x * out + piece.w * drift, piece.y - 14.0 * drift), Vector2(1.35, 1.0) * piece.z * (0.7 + 0.8 * drift), i + 20, 0.9 * (1.0 - age / life), 0.15 + 0.6 * flash)
+			var since := tick() - _FLIGHT * piece.x / reach
+			if since > 0.0:
+				var rise := 1.0 - exp(-since * 0.08)
+				puff(Vector2(piece.x + piece.w * rise, piece.y - 12.0 * rise), Vector2(1.35, 1.0) * piece.z * (0.5 + 0.9 * rise), i + 20, 0.8 * (1.0 - over), 0.6 * exp(-since * 0.25))
 		for piece in _pieces:
-			var gone := clampf((leave - piece.late * 0.7) / 0.55, 0.0, 1.0)
-			if gone >= 1.0:
+			var since: float = tick() + 1.0 - piece.wait
+			var gone := clampf((over - piece.late * 0.6) / 0.5, 0.0, 1.0)
+			if since <= 0.0 or gone >= 1.0:
 				continue
-			var way := Vector2.from_angle(piece.tilt)
-			var at: Vector2 = piece.at * out + way * piece.fast * drift * 0.6
-			var long: float = piece.long * out
-			at.y = minf(at.y, ground - absf(way.y) * long * 0.5)
-			splinter(at, way, long, piece.wide, piece.kind, piece.own, gone)
-		flare(Vector2(4.0, 0.0), 46.0, flash)
-		flare(Vector2(reach * 0.35, 0.0), 105.0, flash * 0.3)
+			var glide: float = piece.fast * (1.0 - exp(-maxf(since - _FLIGHT * 0.6, 0.0) * 0.07))
+			var nose: float = piece.far * _shot(since) + glide
+			var long: float = minf(piece.long * (1.0 + 0.5 * exp(-since * 0.3)), nose)
+			var at: Vector2 = piece.way * (nose - long * 0.55)
+			at.y = minf(at.y, ground - absf(piece.way.y) * long * 0.5)
+			splinter(at, piece.way, long, piece.wide * minf(0.4 + since / 6.0, 1.0), piece.kind, piece.own, gone)
+		flare(Vector2(4.0, 0.0), 46.0, exp(-tick() * 0.3))
+		flare(Vector2.from_angle(_TILT) * front * 0.72, 34.0, 0.6 * exp(-tick() * 0.2))
+
+	func _shot(ticks: float) -> float:
+		return 1.0 - pow(1.0 - clampf(ticks / _FLIGHT, 0.0, 1.0), 1.7)
 
 
 class Impact:

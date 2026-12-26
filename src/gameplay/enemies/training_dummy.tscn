@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://fqn6u6s40eh2" path="res://assets/enemies/dummy_body.png" id="4_body"]
 [ext_resource type="Texture2D" uid="uid://b7ew7h8tkqxvg" path="res://assets/enemies/dummy_body_normal.png" id="5_body_n"]
 [ext_resource type="Texture2D" uid="uid://cmo1ecrp27rkn" path="res://assets/enemies/dummy_base.png" id="6_base"]
+[ext_resource type="Script" path="res://src/gameplay/enemies/health_bar.gd" id="8_bar"]
 [ext_resource type="Texture2D" uid="uid://bjykpyb1cftf4" path="res://assets/enemies/dummy_base_normal.png" id="7_base_n"]
 
 [sub_resource type="CanvasTexture" id="Tex_base"]
@@ -76,6 +77,11 @@ damping_min = 32.0
 damping_max = 128.0
 scale_amount_min = 0.5
 scale_amount_curve = SubResource("Curve_shrink")
+
+[node name="HealthBar" type="Node2D" parent="."]
+z_index = 5
+position = Vector2(0, -112)
+script = ExtResource("8_bar")
 
 [node name="TotalLabel" type="Label" parent="." unique_id=1067447713]
 offset_left = -60.0

@@ -131,8 +131,8 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/line_spacing = -2
 theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 10
-text = "Move: A/D, arrows, stick    Jump (twice): Space/K, A    Dash: Shift/L, B
-Slam: Down in the air    Ledge: hold toward the edge
+text = "Move: A/D, arrows, stick    Jump (twice): Space/K, A    Dodge: Shift/L, B
+Slam: Down + Space in the air    Ledge: hold toward the edge
 Attack (also in the air): left mouse, X    Swap weapon: right mouse, Y, or click the list    Zones: F1"
 
 [node name="WeaponList" type="VBoxContainer" parent="Hud" unique_id=79830970 node_paths=PackedStringArray("player")]

@@ -41,6 +41,13 @@ func make_material(shader: Shader, values: Dictionary) -> ShaderMaterial:
 	return material
 
 
+func _red_parts(element: SlashElement) -> Dictionary:
+	return {
+		&"white_color": element.core_color, &"cyan_color": element.mid_color, &"deep_color": element.edge_color, &"body_color": element.mid_color,
+		&"core_color": element.core_color, &"mid_color": element.mid_color, &"edge_color": element.edge_color,
+	}
+
+
 func quad(material: ShaderMaterial, turn: Transform2D, extents: Vector2, at: Vector3, time: float, delay := 0.0) -> void:
 	var mesh := QuadMesh.new()
 	mesh.size = Vector2(2.0, 2.0)

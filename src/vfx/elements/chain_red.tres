@@ -11,6 +11,7 @@ core_color = Color(1, 0.42, 0.3, 1)
 mid_color = Color(1, 0.06, 0.05, 1)
 edge_color = Color(0.32, 0, 0.02, 1)
 dark_color = Color(0, 0, 0, 1)
+red = true
 smoke_color = Color(0.03, 0.012, 0.016, 1)
 react_time = 0.3
 swing_sound = ExtResource("s_swing")

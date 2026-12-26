@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="Hit_slam"]
 script = ExtResource("2_hit")
 shake = 0.6
-damage = 20
+damage = 24
 knockback = 2.0
 push = 26.0
 launch = 200.0

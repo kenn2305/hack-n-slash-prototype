@@ -11,12 +11,16 @@ extends Node
 @export var hard_landing_height := 288.0
 
 @export_group("Look")
-@export var look_time := 0.15
+@export var look_time := 0.9
+@export var black_edge := Color(1.0, 0.06, 0.05)
+@export var white_edge := Color(0.4, 0.8, 1.0)
+@export var flash_time := 0.25
 
 @export_group("Ledge")
 @export var slip_time := 0.05
 
 const _LOOK := preload("res://assets/characters/heroine/heroine_look.tres")
+const RUNS: Array[StringName] = [&"run", &"run_up"]
 const _BLEND_FPS := 60.0
 const _OLD_CLIP_FRAMES := 9
 const _FALL_OF := {
@@ -26,10 +30,6 @@ const _FALL_OF := {
 	&"jump_3": &"fall_2",
 	&"jump_4": &"fall_1",
 	&"jump_5": &"fall_2",
-}
-const _CLIPS := {
-	&"Dash": &"dash",
-	&"Run": &"run",
 }
 
 
@@ -54,9 +54,13 @@ var _air_peak_y := INF
 var _slip := Vector2.ZERO
 var _body_before := Vector2.ZERO
 var _look_tween: Tween
+var _flash_tween: Tween
+var _attack: Weapon
 
 @onready var _player: Player = owner
 @onready var _machine: StateMachine = $"../StateMachine"
+@onready var _ascension: Ascension = $"../Ascension"
+@onready var _health: PlayerHealth = $"../Health"
 
 
 func _ready() -> void:
@@ -67,16 +71,22 @@ func _ready() -> void:
 	_machine.state_changed.connect(_on_state_changed)
 	_player.slammed.connect(func(_hit: AttackHit) -> void: play(&"slam_land"))
 	_player.landed.connect(_on_landed)
+	_ascension.started.connect(_on_ascension)
+	_ascension.ended.connect(_on_ascension)
+	_health.hurt.connect(func(_damage: int, _dir: int, _heavy: bool) -> void: _flash())
+	_health.died.connect(_flash)
 	sprite.animation_finished.connect(_on_animation_finished)
 
 
 func _process(delta: float) -> void:
 	if _player.facing != _facing:
 		_facing = _player.facing
-		if clip == &"run" or _FALL_OF.has(clip) or clip in _FALL_OF.values():
+		if clip in RUNS or _FALL_OF.has(clip) or clip in _FALL_OF.values():
 			play(clip, frame(), _next)
-	if sprite.animation == &"run":
-		sprite.speed_scale = clampf(absf(_player.velocity.x) / _player.stats.run_speed, run_min_speed_scale, run_max_speed_scale)
+	if sprite.animation in RUNS:
+		sprite.speed_scale = clampf(absf(_player.velocity.x) / _player.run_speed(), run_min_speed_scale, run_max_speed_scale)
+	elif clip == &"wall_run" and _blend == null:
+		sprite.speed_scale = clampf(-_player.velocity.y / _player.stats.run_speed, run_min_speed_scale, run_max_speed_scale)
 	_slip *= exp(-delta / slip_time)
 	var shift := _slip
 	if _machine.current.name == &"LedgeHang":
@@ -86,7 +96,7 @@ func _process(delta: float) -> void:
 
 func _physics_process(_delta: float) -> void:
 	if not _player.is_on_floor():
-		_air_peak_y = minf(_air_peak_y, _player.global_position.y)
+		_air_peak_y = _player.global_position.y if clip == &"wall_slide" else minf(_air_peak_y, _player.global_position.y)
 
 
 func play(to: StringName, start := 0, next := &"") -> void:
@@ -128,7 +138,9 @@ func skip_to(to_frame: int) -> void:
 
 func _attack_pace(of_clip: StringName) -> float:
 	var weapon := _player.weapon()
-	return weapon.pace if of_clip == weapon.clip else 1.0
+	if of_clip == weapon.clip:
+		_attack = weapon
+	return _player.attack_pace(_attack) if _attack != null and of_clip == _attack.clip else 1.0
 
 
 func is_done() -> bool:
@@ -171,8 +183,18 @@ func _pace(of_clip: StringName) -> float:
 func _on_weapon_swapped() -> void:
 	if _look_tween != null:
 		_look_tween.kill()
+	sprite.material.set_shader_parameter(&"turn_color", black_edge if _player.weapon().look > 0 else white_edge)
+	sprite.material.set_shader_parameter(&"turning_back", _player.weapon().look == 0)
 	_look_tween = create_tween()
 	_look_tween.tween_property(sprite.material, "shader_parameter/look", float(_player.weapon().look), look_time)
+
+
+func _flash() -> void:
+	if _flash_tween != null:
+		_flash_tween.kill()
+	sprite.material.set_shader_parameter(&"flash", 1.0)
+	_flash_tween = create_tween()
+	_flash_tween.tween_property(sprite.material, "shader_parameter/flash", 0.0, flash_time)
 
 
 func _on_animation_finished() -> void:
@@ -183,6 +205,18 @@ func _on_animation_finished() -> void:
 		sprite.frame = entry
 	elif _next != &"":
 		play(_next)
+
+
+func _on_ascension() -> void:
+	_on_weapon_swapped()
+	if clip in RUNS:
+		play(_run())
+	elif _attack != null and sprite.animation == _attack.clip:
+		sprite.speed_scale = _attack_pace(clip)
+
+
+func _run() -> StringName:
+	return &"run_up" if _ascension.is_active() else &"run"
 
 
 func _on_landed() -> void:
@@ -207,15 +241,25 @@ func _on_state_changed(from_state: StringName, to_state: StringName) -> void:
 		&"Jump":
 			_jump = _other_jump()
 			play(_jump)
+		&"Run":
+			play(_run())
+		&"Dodge":
+			play(&"dodge" if _player.is_on_floor() else &"dodge_air")
 		&"Attack":
 			play(_player.weapon().clip)
+		&"Hurt":
+			play(&"hurt")
+		&"Dead":
+			play(&"death")
+		&"WallRun":
+			play(&"wall_run")
+		&"WallSlide":
+			play(&"wall_slide")
 		&"Slam":
 			play(&"slam_start", 0, &"slam_fall")
 		&"LedgeHang":
 			_body_before = _player.global_position - Vector2(0.0, _player.stats.wall_check_height)
 			_catch.call_deferred()
-		_:
-			play(_CLIPS[to_state])
 
 
 func _other_jump() -> StringName:

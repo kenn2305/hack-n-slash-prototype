@@ -1,0 +1,670 @@
+[gd_scene format=3 uid="uid://c4ru1nshunt30"]
+
+[ext_resource type="Script" uid="uid://bkvql3vojyvlj" path="res://src/levels/ruin_backdrop.gd" id="backdrop"]
+[ext_resource type="Script" uid="uid://dtiow0i0gqgbw" path="res://src/ui/player_bar.gd" id="bar"]
+[ext_resource type="PackedScene" uid="uid://upey5mlkwnaw" path="res://src/levels/level_block.tscn" id="block"]
+[ext_resource type="Resource" uid="uid://cf441v6lar531" path="res://src/gameplay/enemies/kinds/boss.tres" id="boss"]
+[ext_resource type="Script" uid="uid://dx672cwphdcqw" path="res://src/ui/boss_bar.gd" id="boss_bar"]
+[ext_resource type="Script" uid="uid://dfnnkxdh0wk85" path="res://src/gameplay/camera/camera_rig.gd" id="camera"]
+[ext_resource type="Resource" uid="uid://c2hfrp6eaosrt" path="res://src/gameplay/enemies/kinds/elite.tres" id="elite"]
+[ext_resource type="PackedScene" uid="uid://opll1f3ivsve" path="res://src/gameplay/enemies/enemy.tscn" id="enemy"]
+[ext_resource type="Script" uid="uid://d17ea50xnfitn" path="res://src/levels/hunt_goal.gd" id="goal"]
+[ext_resource type="Resource" uid="uid://c7f75gy123ucu" path="res://src/gameplay/enemies/kinds/husk.tres" id="husk"]
+[ext_resource type="Script" uid="uid://b30svb4v76ylr" path="res://src/ui/weapon_list.gd" id="list"]
+[ext_resource type="Script" uid="uid://dimcfaxu6h1gh" path="res://src/ui/kill_meter.gd" id="meter"]
+[ext_resource type="PackedScene" uid="uid://cpsblomadwurr" path="res://src/gameplay/player/player.tscn" id="player"]
+[ext_resource type="Resource" uid="uid://djeju6rhjqqoa" path="res://src/gameplay/enemies/kinds/thrower.tres" id="thrower"]
+[ext_resource type="Script" uid="uid://taq41q8i55dy" path="res://src/debug/zone_panel.gd" id="zones"]
+
+[sub_resource type="Environment" id="Environment_glow"]
+background_mode = 3
+glow_enabled = true
+glow_intensity = 0.7
+glow_bloom = 0.03
+glow_hdr_threshold = 1.1
+
+[sub_resource type="Gradient" id="Sky_colors"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.1, 0.12, 0.2, 1, 0.24, 0.28, 0.4, 1, 0.42, 0.45, 0.55, 1)
+
+[sub_resource type="GradientTexture2D" id="Sky"]
+gradient = SubResource("Sky_colors")
+width = 8
+height = 256
+fill_to = Vector2(0, 1)
+
+[sub_resource type="Gradient" id="Moon_colors"]
+offsets = PackedFloat32Array(0, 0.3, 0.32, 1)
+colors = PackedColorArray(0.86, 0.9, 1, 1, 0.8, 0.85, 0.98, 1, 0.55, 0.62, 0.8, 0.28, 0.4, 0.46, 0.62, 0)
+
+[sub_resource type="GradientTexture2D" id="Moon"]
+gradient = SubResource("Moon_colors")
+width = 220
+height = 220
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="Ruins" type="Node2D" unique_id=1105033216]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1991865178]
+environment = SubResource("Environment_glow")
+
+[node name="SkyLayer" type="CanvasLayer" parent="." unique_id=1961920517]
+layer = -10
+
+[node name="Sky" type="TextureRect" parent="SkyLayer" unique_id=1224863703]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("Sky")
+
+[node name="Moon" type="TextureRect" parent="SkyLayer" unique_id=1416692083]
+offset_left = 470.0
+offset_top = -10.0
+offset_right = 690.0
+offset_bottom = 210.0
+mouse_filter = 2
+texture = SubResource("Moon")
+
+[node name="Far" type="Parallax2D" parent="." unique_id=74529690]
+z_index = -98
+scroll_scale = Vector2(0.12, 0.12)
+repeat_size = Vector2(1536, 0)
+repeat_times = 3
+
+[node name="Shapes" type="Node2D" parent="Far" unique_id=319792971]
+position = Vector2(0, 200)
+script = ExtResource("backdrop")
+color = Color(0.27, 0.31, 0.43, 1)
+pieces = 8
+low = 90.0
+high = 190.0
+pattern_seed = 3
+
+[node name="Middle" type="Parallax2D" parent="." unique_id=764838035]
+z_index = -97
+scroll_scale = Vector2(0.3, 0.3)
+repeat_size = Vector2(1536, 0)
+repeat_times = 3
+
+[node name="Shapes" type="Node2D" parent="Middle" unique_id=2106044805]
+position = Vector2(0, 190)
+script = ExtResource("backdrop")
+color = Color(0.2, 0.235, 0.34, 1)
+pieces = 6
+low = 80.0
+high = 210.0
+pattern_seed = 8
+
+[node name="Near" type="Parallax2D" parent="." unique_id=373548819]
+z_index = -96
+scroll_scale = Vector2(0.55, 0.55)
+repeat_size = Vector2(1536, 0)
+repeat_times = 3
+
+[node name="Shapes" type="Node2D" parent="Near" unique_id=1662203367]
+position = Vector2(0, 160)
+script = ExtResource("backdrop")
+kind = 1
+color = Color(0.14, 0.165, 0.25, 1)
+pieces = 5
+low = 110.0
+high = 190.0
+pattern_seed = 5
+
+[node name="Ruins" type="Node2D" parent="." unique_id=600282526]
+z_index = -20
+
+[node name="GateRuins" type="Node2D" parent="Ruins" unique_id=1138254036]
+position = Vector2(-380, 0)
+script = ExtResource("backdrop")
+kind = 1
+color = Color(0.075, 0.09, 0.145, 1)
+width = 1200.0
+pieces = 5
+low = 130.0
+high = 230.0
+depth = 10.0
+pattern_seed = 11
+
+[node name="CourtRuins" type="Node2D" parent="Ruins" unique_id=1399572915]
+position = Vector2(2120, 0)
+script = ExtResource("backdrop")
+kind = 1
+color = Color(0.075, 0.09, 0.145, 1)
+width = 1400.0
+pieces = 6
+low = 150.0
+high = 260.0
+depth = 10.0
+pattern_seed = 21
+
+[node name="TowerTrees" type="Node2D" parent="Ruins" unique_id=1013396043]
+position = Vector2(4780, 0)
+script = ExtResource("backdrop")
+kind = 2
+color = Color(0.075, 0.09, 0.145, 1)
+width = 820.0
+pieces = 4
+low = 160.0
+high = 230.0
+depth = 10.0
+pattern_seed = 4
+
+[node name="ColumnRuins" type="Node2D" parent="Ruins" unique_id=1143096869]
+position = Vector2(3580, 0)
+script = ExtResource("backdrop")
+kind = 1
+color = Color(0.075, 0.09, 0.145, 1)
+width = 1160.0
+pieces = 5
+low = 170.0
+high = 280.0
+depth = 10.0
+pattern_seed = 15
+
+[node name="LowRuins" type="Node2D" parent="Ruins" unique_id=87844097]
+position = Vector2(6120, 0)
+script = ExtResource("backdrop")
+kind = 1
+color = Color(0.075, 0.09, 0.145, 1)
+width = 980.0
+pieces = 4
+low = 180.0
+high = 300.0
+depth = 10.0
+pattern_seed = 27
+
+[node name="RoofRuins" type="Node2D" parent="Ruins" unique_id=1627468121]
+position = Vector2(5640, -600)
+script = ExtResource("backdrop")
+kind = 1
+color = Color(0.075, 0.09, 0.145, 1)
+width = 440.0
+pieces = 2
+low = 110.0
+high = 170.0
+depth = 10.0
+pattern_seed = 9
+
+[node name="ArenaRuins" type="Node2D" parent="Ruins" unique_id=795606190]
+position = Vector2(7380, 0)
+script = ExtResource("backdrop")
+kind = 1
+color = Color(0.075, 0.09, 0.145, 1)
+width = 1460.0
+pieces = 6
+low = 160.0
+high = 280.0
+depth = 10.0
+pattern_seed = 33
+
+[node name="StairTrees" type="Node2D" parent="Ruins" unique_id=2140155810]
+position = Vector2(1670, -210)
+script = ExtResource("backdrop")
+kind = 2
+color = Color(0.075, 0.09, 0.145, 1)
+width = 390.0
+pieces = 3
+low = 130.0
+high = 180.0
+depth = 10.0
+pattern_seed = 6
+
+[node name="Geometry" type="Node2D" parent="." unique_id=118846048]
+z_index = -10
+
+[node name="WallLeft" parent="Geometry" unique_id=175110434 instance=ExtResource("block")]
+position = Vector2(-700, -700)
+size = Vector2(300, 1400)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="GateFloor" parent="Geometry" unique_id=1463196632 instance=ExtResource("block")]
+position = Vector2(-400, 0)
+size = Vector2(1500, 700)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="GateStep" parent="Geometry" unique_id=2129793639 instance=ExtResource("block")]
+position = Vector2(860, -60)
+size = Vector2(240, 70)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="StairLow" parent="Geometry" unique_id=1183325631 instance=ExtResource("block")]
+position = Vector2(1100, -60)
+size = Vector2(260, 760)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="StairMiddle" parent="Geometry" unique_id=651536516 instance=ExtResource("block")]
+position = Vector2(1360, -130)
+size = Vector2(300, 830)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="StairHigh" parent="Geometry" unique_id=96864957 instance=ExtResource("block")]
+position = Vector2(1660, -210)
+size = Vector2(420, 910)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="CourtFloor" parent="Geometry" unique_id=1355694331 instance=ExtResource("block")]
+position = Vector2(2080, 0)
+size = Vector2(1480, 700)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="CourtLeft" parent="Geometry" unique_id=1396571394 instance=ExtResource("block")]
+position = Vector2(2330, -165)
+size = Vector2(240, 24)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="CourtTop" parent="Geometry" unique_id=414247945 instance=ExtResource("block")]
+position = Vector2(2640, -300)
+size = Vector2(260, 24)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="CourtRight" parent="Geometry" unique_id=158147382 instance=ExtResource("block")]
+position = Vector2(2980, -165)
+size = Vector2(260, 24)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="ColumnFloor" parent="Geometry" unique_id=710775206 instance=ExtResource("block")]
+position = Vector2(3560, 0)
+size = Vector2(1200, 700)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="ColumnA" parent="Geometry" unique_id=872457087 instance=ExtResource("block")]
+position = Vector2(3700, -170)
+size = Vector2(190, 170)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="ColumnB" parent="Geometry" unique_id=85452642 instance=ExtResource("block")]
+position = Vector2(4060, -380)
+size = Vector2(190, 380)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="ColumnC" parent="Geometry" unique_id=1624573196 instance=ExtResource("block")]
+position = Vector2(4420, -230)
+size = Vector2(190, 230)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="TowerFloor" parent="Geometry" unique_id=1469835199 instance=ExtResource("block")]
+position = Vector2(4760, 0)
+size = Vector2(860, 700)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="TowerA" parent="Geometry" unique_id=191868855 instance=ExtResource("block")]
+position = Vector2(4900, -150)
+size = Vector2(220, 24)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="TowerB" parent="Geometry" unique_id=1784649248 instance=ExtResource("block")]
+position = Vector2(5240, -285)
+size = Vector2(220, 24)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="TowerC" parent="Geometry" unique_id=917757407 instance=ExtResource("block")]
+position = Vector2(4900, -420)
+size = Vector2(220, 24)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="TowerD" parent="Geometry" unique_id=1132463313 instance=ExtResource("block")]
+position = Vector2(5230, -540)
+size = Vector2(200, 24)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="TowerRoof" parent="Geometry" unique_id=1773196822 instance=ExtResource("block")]
+position = Vector2(5620, -600)
+size = Vector2(480, 1300)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="LowFloor" parent="Geometry" unique_id=2051606615 instance=ExtResource("block")]
+position = Vector2(6100, 0)
+size = Vector2(1020, 700)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="ShaftWall" parent="Geometry" unique_id=395875054 instance=ExtResource("block")]
+position = Vector2(6280, -496)
+size = Vector2(60, 376)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="BridgeA" parent="Geometry" unique_id=545847548 instance=ExtResource("block")]
+position = Vector2(6280, -520)
+size = Vector2(260, 24)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="BridgeB" parent="Geometry" unique_id=318512080 instance=ExtResource("block")]
+position = Vector2(6680, -400)
+size = Vector2(260, 24)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="ArenaLedge" parent="Geometry" unique_id=1974610214 instance=ExtResource("block")]
+position = Vector2(7120, -200)
+size = Vector2(240, 900)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="ArenaFloor" parent="Geometry" unique_id=2055264669 instance=ExtResource("block")]
+position = Vector2(7360, 0)
+size = Vector2(1500, 700)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="ArenaLeft" parent="Geometry" unique_id=1199833328 instance=ExtResource("block")]
+position = Vector2(7640, -165)
+size = Vector2(240, 24)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="ArenaTop" parent="Geometry" unique_id=2112318813 instance=ExtResource("block")]
+position = Vector2(7930, -300)
+size = Vector2(280, 24)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="ArenaRight" parent="Geometry" unique_id=117903160 instance=ExtResource("block")]
+position = Vector2(8260, -165)
+size = Vector2(240, 24)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="WallRight" parent="Geometry" unique_id=1262022646 instance=ExtResource("block")]
+position = Vector2(8860, -700)
+size = Vector2(300, 1400)
+fill = Color(0, 0, 0, 1)
+edge_height = 0.0
+
+[node name="Enemies" type="Node2D" parent="." unique_id=1107541768]
+
+[node name="Husk1" parent="Enemies" unique_id=592275151 instance=ExtResource("enemy")]
+position = Vector2(420, 0)
+stats = ExtResource("husk")
+
+[node name="Husk2" parent="Enemies" unique_id=874269890 instance=ExtResource("enemy")]
+position = Vector2(720, 0)
+stats = ExtResource("husk")
+
+[node name="Husk3" parent="Enemies" unique_id=863794023 instance=ExtResource("enemy")]
+position = Vector2(980, -60)
+stats = ExtResource("husk")
+
+[node name="Thrower4" parent="Enemies" unique_id=1404853465 instance=ExtResource("enemy")]
+position = Vector2(1230, -60)
+stats = ExtResource("thrower")
+
+[node name="Husk5" parent="Enemies" unique_id=1808507147 instance=ExtResource("enemy")]
+position = Vector2(1510, -130)
+stats = ExtResource("husk")
+
+[node name="Husk6" parent="Enemies" unique_id=799021050 instance=ExtResource("enemy")]
+position = Vector2(1760, -210)
+stats = ExtResource("husk")
+
+[node name="Thrower7" parent="Enemies" unique_id=202536236 instance=ExtResource("enemy")]
+position = Vector2(1960, -210)
+stats = ExtResource("thrower")
+
+[node name="Husk8" parent="Enemies" unique_id=268881750 instance=ExtResource("enemy")]
+position = Vector2(2360, 0)
+stats = ExtResource("husk")
+
+[node name="Thrower9" parent="Enemies" unique_id=127287237 instance=ExtResource("enemy")]
+position = Vector2(2450, -165)
+stats = ExtResource("thrower")
+
+[node name="Thrower10" parent="Enemies" unique_id=818504323 instance=ExtResource("enemy")]
+position = Vector2(2770, -300)
+stats = ExtResource("thrower")
+
+[node name="Husk11" parent="Enemies" unique_id=673756264 instance=ExtResource("enemy")]
+position = Vector2(2960, 0)
+stats = ExtResource("husk")
+
+[node name="Husk12" parent="Enemies" unique_id=117200901 instance=ExtResource("enemy")]
+position = Vector2(3110, -165)
+stats = ExtResource("husk")
+
+[node name="Elite13" parent="Enemies" unique_id=1979629120 instance=ExtResource("enemy")]
+position = Vector2(3330, 0)
+stats = ExtResource("elite")
+
+[node name="Thrower14" parent="Enemies" unique_id=2002097913 instance=ExtResource("enemy")]
+position = Vector2(4155, -380)
+stats = ExtResource("thrower")
+
+[node name="Husk15" parent="Enemies" unique_id=1385876169 instance=ExtResource("enemy")]
+position = Vector2(4515, -230)
+stats = ExtResource("husk")
+
+[node name="Husk16" parent="Enemies" unique_id=92985440 instance=ExtResource("enemy")]
+position = Vector2(5200, 0)
+stats = ExtResource("husk")
+
+[node name="Husk17" parent="Enemies" unique_id=963946002 instance=ExtResource("enemy")]
+position = Vector2(5400, 0)
+stats = ExtResource("husk")
+
+[node name="Thrower18" parent="Enemies" unique_id=465454936 instance=ExtResource("enemy")]
+position = Vector2(5010, -150)
+stats = ExtResource("thrower")
+
+[node name="Husk19" parent="Enemies" unique_id=169366024 instance=ExtResource("enemy")]
+position = Vector2(5350, -285)
+stats = ExtResource("husk")
+
+[node name="Thrower20" parent="Enemies" unique_id=141528279 instance=ExtResource("enemy")]
+position = Vector2(5010, -420)
+stats = ExtResource("thrower")
+
+[node name="Elite21" parent="Enemies" unique_id=917811933 instance=ExtResource("enemy")]
+position = Vector2(5860, -600)
+stats = ExtResource("elite")
+
+[node name="Husk22" parent="Enemies" unique_id=1150247971 instance=ExtResource("enemy")]
+position = Vector2(6410, -520)
+stats = ExtResource("husk")
+
+[node name="Thrower23" parent="Enemies" unique_id=244568609 instance=ExtResource("enemy")]
+position = Vector2(6810, -400)
+stats = ExtResource("thrower")
+
+[node name="Husk24" parent="Enemies" unique_id=714469942 instance=ExtResource("enemy")]
+position = Vector2(6660, 0)
+stats = ExtResource("husk")
+
+[node name="Elite25" parent="Enemies" unique_id=1788907262 instance=ExtResource("enemy")]
+position = Vector2(7240, -200)
+stats = ExtResource("elite")
+
+[node name="Husk26" parent="Enemies" unique_id=223476450 instance=ExtResource("enemy")]
+position = Vector2(7560, 0)
+stats = ExtResource("husk")
+
+[node name="Thrower27" parent="Enemies" unique_id=2037111199 instance=ExtResource("enemy")]
+position = Vector2(7760, -165)
+stats = ExtResource("thrower")
+
+[node name="Thrower28" parent="Enemies" unique_id=625114713 instance=ExtResource("enemy")]
+position = Vector2(8380, -165)
+stats = ExtResource("thrower")
+
+[node name="Husk29" parent="Enemies" unique_id=193584327 instance=ExtResource("enemy")]
+position = Vector2(7980, 0)
+stats = ExtResource("husk")
+
+[node name="Boss30" parent="Enemies" unique_id=888771782 instance=ExtResource("enemy")]
+position = Vector2(8450, 0)
+stats = ExtResource("boss")
+
+[node name="Checkpoints" type="Node2D" parent="." unique_id=1647743531]
+
+[node name="Checkpoint0" type="Marker2D" parent="Checkpoints" unique_id=846915029]
+position = Vector2(-120, -1)
+
+[node name="Checkpoint1" type="Marker2D" parent="Checkpoints" unique_id=1907813235]
+position = Vector2(2130, -1)
+
+[node name="Checkpoint2" type="Marker2D" parent="Checkpoints" unique_id=1861886339]
+position = Vector2(4800, -1)
+
+[node name="Checkpoint3" type="Marker2D" parent="Checkpoints" unique_id=784322046]
+position = Vector2(6000, -601)
+
+[node name="Checkpoint4" type="Marker2D" parent="Checkpoints" unique_id=2001637748]
+position = Vector2(7180, -201)
+
+[node name="Player" parent="." unique_id=1440882850 instance=ExtResource("player")]
+position = Vector2(-120, -1)
+
+[node name="CameraRig" type="Node2D" parent="." unique_id=1892454257 node_paths=PackedStringArray("target")]
+position = Vector2(-120, -44)
+script = ExtResource("camera")
+target = NodePath("../Player")
+
+[node name="Camera2D" type="Camera2D" parent="CameraRig" unique_id=82927187]
+
+[node name="Hud" type="CanvasLayer" parent="." unique_id=193558216]
+
+[node name="KillMeter" type="Control" parent="Hud" unique_id=1557520945 node_paths=PackedStringArray("player")]
+layout_mode = 3
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -120.0
+offset_top = 10.0
+offset_right = 120.0
+offset_bottom = 34.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("meter")
+player = NodePath("../../Player")
+
+[node name="Count" type="Label" parent="Hud" unique_id=71565065]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -120.0
+offset_top = 32.0
+offset_right = 120.0
+offset_bottom = 48.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 10
+text = "0 / 30"
+horizontal_alignment = 1
+
+[node name="Result" type="Label" parent="Hud" unique_id=108976424]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -110.0
+offset_right = 200.0
+offset_bottom = -30.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "ALL DEFEATED"
+horizontal_alignment = 1
+
+[node name="Controls" type="Label" parent="Hud" unique_id=1680843098]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = -30.0
+offset_right = 634.0
+offset_bottom = -4.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/line_spacing = -2
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 9
+text = "Move: A/D    Jump (twice): Space    Dodge: Shift/L    Slam: Down + Space in the air    Thin platform: Down + Space drops    Wall: hold toward it to run up and cling, Space kicks off    Attack: left mouse    Swap: right mouse    Red form: X when the bar is full
+Restart: R    Zones: F1    Mark a fault in the log: M"
+
+[node name="PlayerBar" type="Control" parent="Hud" unique_id=1352614590 node_paths=PackedStringArray("player")]
+layout_mode = 3
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -48.0
+offset_right = 188.0
+offset_bottom = -36.0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("bar")
+player = NodePath("../../Player")
+
+[node name="BossBar" type="Control" parent="Hud" unique_id=1194068715 node_paths=PackedStringArray("enemy_parent")]
+visible = false
+layout_mode = 3
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -170.0
+offset_top = -48.0
+offset_right = 170.0
+offset_bottom = -39.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("boss_bar")
+enemy_parent = NodePath("../../Enemies")
+
+[node name="WeaponList" type="VBoxContainer" parent="Hud" unique_id=553767707 node_paths=PackedStringArray("player")]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -98.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = 90.0
+grow_horizontal = 0
+theme_override_constants/separation = 2
+script = ExtResource("list")
+player = NodePath("../../Player")
+
+[node name="ZonePanel" type="VBoxContainer" parent="Hud" unique_id=1054105454 node_paths=PackedStringArray("player")]
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 6.0
+offset_bottom = 6.0
+script = ExtResource("zones")
+player = NodePath("../../Player")
+start_open = false
+
+[node name="HuntGoal" type="Node" parent="." unique_id=686676341 node_paths=PackedStringArray("player", "count_label", "result_label", "enemy_parent", "checkpoints")]
+script = ExtResource("goal")
+player = NodePath("../Player")
+count_label = NodePath("../Hud/Count")
+result_label = NodePath("../Hud/Result")
+enemy_parent = NodePath("../Enemies")
+checkpoints = NodePath("../Checkpoints")

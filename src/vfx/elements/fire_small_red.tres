@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SlashElement" format=3 uid="uid://b5f1rsm4llrd"]
+
+[ext_resource type="Script" uid="uid://tha14nrjaq6w" path="res://src/vfx/elements/slash_element.gd" id="1_element"]
+[ext_resource type="AudioStream" uid="uid://b0ofn6fve8nd" path="res://assets/audio/hit_fire_small.wav" id="s_hit"]
+[ext_resource type="AudioStream" uid="uid://pkymmhp0dqr1" path="res://assets/audio/burn.wav" id="s_react"]
+[ext_resource type="AudioStream" uid="uid://dhj8mnp1e6vie" path="res://assets/audio/swing_fire_small.wav" id="s_swing"]
+
+[resource]
+script = ExtResource("1_element")
+kind = 3
+red = true
+core_color = Color(0.85, 0.008, 0.02, 1)
+mid_color = Color(0.46, 0.002, 0.012, 1)
+edge_color = Color(0.05, 0.001, 0.006, 1)
+smoke_color = Color(0.16, 0.05, 0.07, 1)
+slash_time = 0.44
+glow_strength = 1.1
+react_time = 1.0
+swing_sound = ExtResource("s_swing")
+hit_sound = ExtResource("s_hit")
+react_sound = ExtResource("s_react")

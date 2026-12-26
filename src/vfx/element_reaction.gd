@@ -10,6 +10,8 @@ const _SHARD := preload("res://src/vfx/elements/shaders/shard.gdshader")
 const _ICE := preload("res://src/vfx/elements/shaders/ice_crystal.gdshader")
 const _SMOKE := preload("res://src/vfx/elements/shaders/smoke_soft.gdshader")
 
+const _ICE_PARTS := {&"white_color": Color.WHITE, &"cyan_color": Color(0.36, 0.96, 1.0), &"deep_color": Color(0.16, 0.72, 0.92), &"body_color": Color(0.36, 0.96, 1.0)}
+
 @export var body_height := 2.6
 @export var body_radius := 0.5
 @export var wound_time := 0.9
@@ -24,6 +26,7 @@ var _smoke: Speck
 var _shard: Speck
 var _covers: Array[Sprite2D] = []
 var _ice := make_material(_ICE, {})
+var _gem := make_material(_SHARD, {})
 var _shrink := curve([Vector2(0.0, 1.0), Vector2(1.0, 0.0)])
 var _body_tween: Tween
 var _sounds := SoundPool.new()
@@ -39,7 +42,7 @@ func _ready() -> void:
 	add_child(_bursts)
 	_drop = Speck.new(Vector2(0.12, 0.16), make_material(_SPECK, {&"energy": 1.8, &"round_shape": true}))
 	_smoke = Speck.new(Vector2.ONE, make_material(_SMOKE, {}))
-	_shard = Speck.new(Vector2(0.38, 0.42), make_material(_SHARD, {}))
+	_shard = Speck.new(Vector2(0.38, 0.42), _gem)
 
 
 func _process(delta: float) -> void:
@@ -143,6 +146,9 @@ func _drip(element: SlashElement, count: int, delay_share: float) -> void:
 
 
 func _freeze(element: SlashElement) -> void:
+	for material: ShaderMaterial in [_ice, _gem]:
+		for part: StringName in _ICE_PARTS:
+			material.set_shader_parameter(part, _red_parts(element)[part] if element.red else _ICE_PARTS[part])
 	var hold := element.react_time * 0.72
 	for i in 13:
 		var angle := i * 2.4
@@ -178,4 +184,5 @@ func _burn(element: SlashElement, count: int) -> void:
 
 
 func _look(element: SlashElement) -> Dictionary:
-	return {&"core_color": element.core_color, &"mid_color": element.mid_color, &"edge_color": element.edge_color}
+	var look := {&"core_color": element.core_color, &"mid_color": element.mid_color, &"edge_color": element.edge_color}
+	return look.merged({&"frost_color": element.core_color}) if element.red else look

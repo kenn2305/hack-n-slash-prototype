@@ -5,6 +5,7 @@ render_mode unshaded;
 
 uniform int style = 0;
 uniform float progress : hint_range(0.0, 1.0) = 0.0;
+uniform vec3 frost_color = vec3(0.8, 1.0, 1.0);
 uniform vec4 core_color : source_color = vec4(1.0);
 uniform vec4 mid_color : source_color = vec4(0.4, 0.9, 1.0, 1.0);
 uniform vec4 edge_color : source_color = vec4(0.1, 0.4, 0.9, 1.0);
@@ -29,7 +30,7 @@ void fragment() {
 	} else if (style == 2) {
 		vec2 cell = voronoi(q * 5.5);
 		float seams = 1.0 - smoothstep(0.03, 0.09, cell.x);
-		color = mix(mix(mid_color.rgb, vec3(0.8, 1.0, 1.0), cell.y), core_color.rgb * 1.5, max(seams, rim * 0.8));
+		color = mix(mix(mid_color.rgb, frost_color, cell.y), core_color.rgb * 1.5, max(seams, rim * 0.8));
 		cover = 0.88 * step(progress, 0.93) * step(q.y / 2.8, progress * 9.0);
 	} else if (style == 3) {
 		float n = fbm(vec2(q.x * 4.0, q.y * 3.2 - TIME * 2.2));

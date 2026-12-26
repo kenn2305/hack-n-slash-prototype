@@ -5,22 +5,49 @@ extends Node2D
 @export var hit_growth := 8.0
 @export var hit_limit := 40.0
 @export var sweep_size := 46.0
-@export var light_strength := 0.8
+@export var light_strength := 0.45
+@export var swing_motes := 9
+@export var hit_motes := 12
+@export var weapon_glow := 2.6
+@export var white_outline := Color(0.01, 0.06, 0.3)
+@export var red_outline := Color(0.0, 0.0, 0.0)
 @export var wheel_center := Vector2(31.0, -60.0)
 @export var sweep_center := Vector2(16.0, -52.0)
 
 const _LIGHT := preload("res://src/vfx/light.tres")
+const _ENERGY_TONE := 24
 const _LIGHT_TIME := 0.16
 const _FLOOR_SPAN := 160.0
 
 @onready var _player: Player = owner.owner
 
 var _turn := 0
+var _weapon_on_top := Sprite2D.new()
 
 
 func _ready() -> void:
 	_player.attack_swung.connect(_on_swung)
 	_player.attack_landed.connect(_on_landed)
+	_weapon_on_top.z_index = 1
+	_weapon_on_top.top_level = true
+	add_child(_weapon_on_top)
+
+
+func _process(_delta: float) -> void:
+	var body := _player.animator.sprite
+	_weapon_on_top.visible = _player.machine.current.name == &"Attack" and draws(_player.weapon().hits[0].element)
+	if not _weapon_on_top.visible:
+		return
+	if _weapon_on_top.material == null:
+		_weapon_on_top.material = body.material.duplicate()
+		_weapon_on_top.material.set_shader_parameter(&"first_tone", _ENERGY_TONE)
+		_weapon_on_top.material.set_shader_parameter(&"energy_glow", weapon_glow)
+	_weapon_on_top.material.set_shader_parameter(&"look", float(_player.weapon().look))
+	_weapon_on_top.material.set_shader_parameter(&"outline", white_outline if _player.weapon().look == 0 else red_outline)
+	_weapon_on_top.texture = body.sprite_frames.get_frame_texture(body.animation, body.frame)
+	_weapon_on_top.centered = body.centered
+	_weapon_on_top.offset = body.offset
+	_weapon_on_top.global_transform = body.global_transform
 
 
 static func draws(element: SlashElement) -> bool:
@@ -34,13 +61,16 @@ static func _spins(hit: AttackHit) -> bool:
 func _on_swung(_weapon: Weapon, hit: AttackHit) -> void:
 	if not draws(hit.element):
 		return
+	var floor_at := -sweep_center.y if _player.is_on_floor() else 1000.0
+	var center := wheel_center if _spins(hit) else sweep_center
+	_in_world(NunchakuShapes.Motes.new(hit.element, _player.facing, swing_motes, sweep_size, 90.0, 2.2, -center.y if _player.is_on_floor() else 1000.0), _player.global_position + center * Vector2(_player.facing, 1.0))
 	if _spins(hit):
 		_with_player(NunchakuShapes.Vortex.new(hit.element, _player.facing, _turn), wheel_center)
 		_turn += 1
 		return
 	_turn = 0
 	var strong := hit.blaze_size > 0.0
-	_with_player(NunchakuShapes.Sweep.new(hit.element, _player.facing, hit.tilt_degrees, hit.blaze_size if strong else sweep_size, strong, -sweep_center.y if _player.is_on_floor() else 1000.0), sweep_center)
+	_with_player(NunchakuShapes.Sweep.new(hit.element, _player.facing, hit.tilt_degrees, hit.blaze_size if strong else sweep_size, strong, floor_at), sweep_center)
 
 
 func _on_landed(_weapon: Weapon, hit: AttackHit, point: Vector2) -> void:
@@ -54,6 +84,7 @@ func _on_landed(_weapon: Weapon, hit: AttackHit, point: Vector2) -> void:
 		floor_at = _player.global_position.y - point.y
 		floor_long = _player.floor_reach(_player.global_position, _player.facing, ahead + _FLOOR_SPAN) - ahead
 	_in_world(NunchakuShapes.Hit.new(hit.element, _player.facing, hit.tilt_degrees, size, hit.blaze_size > 0.0, floor_at, floor_long), point)
+	_in_world(NunchakuShapes.Motes.new(hit.element, _player.facing, hit_motes, size * 0.5, 260.0, 1.3, floor_at), point)
 	_flash(point, hit)
 
 

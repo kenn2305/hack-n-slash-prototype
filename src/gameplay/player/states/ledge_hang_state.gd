@@ -10,7 +10,6 @@ func enter(msg: Dictionary = {}) -> void:
 	_corner = msg.corner
 	p.ledge_corner = _corner
 	p.air_jumps_left = p.stats.air_jumps
-	p.air_dashes_left = p.stats.air_dashes
 	p.air_hangs_left = p.stats.air_attack_hang_hits
 	p.face(_dir)
 	p.velocity = Vector2.ZERO
@@ -20,16 +19,15 @@ func enter(msg: Dictionary = {}) -> void:
 func physics_update(_delta: float) -> void:
 	var p := player
 	p.velocity = Vector2.ZERO
-	if p.jump_buffer_left > 0.0:
-		p.jump_buffer_left = p.stats.jump_buffer_time
+	if p.wants_slam() and p.animator.frame() < p.stats.ledge_free_frame:
+		machine.transition_to(&"Slam")
+		return
+	p.jump_buffer_left = 0.0
 	if p.animator.frame() < p.stats.ledge_free_frame:
 		return
-	if p.jump_buffer_left > 0.0:
+	if p.dodge_buffer_left > 0.0 and p.can_dodge():
 		_stand_on_top()
-		machine.transition_to(&"Jump")
-	elif p.dash_buffer_left > 0.0 and p.can_dash():
-		_stand_on_top()
-		machine.transition_to(&"Dash")
+		machine.transition_to(&"Dodge")
 	elif p.has_move_input():
 		_stand_on_top()
 		machine.transition_to(&"Run")
@@ -50,5 +48,5 @@ func _first_frame() -> int:
 func _stand_on_top() -> void:
 	var p := player
 	p.global_position = _corner + Vector2(_dir * p.stats.ledge_stand_offset, -0.5)
-	p.velocity = Vector2(p.move_dir() * p.stats.run_speed * p.stats.ledge_exit_speed_ratio, 96.0)
+	p.velocity = Vector2(p.move_dir() * p.run_speed() * p.stats.ledge_exit_speed_ratio, 96.0)
 	p.reset_physics_interpolation()

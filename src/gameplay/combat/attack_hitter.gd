@@ -5,7 +5,11 @@ const HURTBOX_MASK := 1 << 4
 
 @export var reach_behind := 13.0
 @export var freeze_scale := 0.03
+@export var kill_stop := 0.05
 @export var path_height := 44.0
+@export var tear_time := 0.45
+@export var tear_start := Vector2(8.0, -60.0)
+@export var tear_way := Vector2(170.0, 26.0)
 
 
 class Ground:
@@ -28,9 +32,19 @@ class Wave:
 	var struck: Array[Hurtbox] = []
 
 
+class Tear:
+	var weapon: Weapon
+	var from := Vector2.ZERO
+	var to := Vector2.ZERO
+	var left := 0.0
+	var struck: Array[Hurtbox] = []
+
+
 var _freeze_id := 0
+var _killed := false
 var _grounds: Array[Ground] = []
 var _waves: Array[Wave] = []
+var _tears: Array[Tear] = []
 
 @onready var _player: Player = owner
 
@@ -38,7 +52,7 @@ var _waves: Array[Wave] = []
 func _ready() -> void:
 	_player.attack_struck.connect(_strike.bind(false))
 	_player.path_cut.connect(_cut)
-	_player.slammed.connect(func(hit: AttackHit) -> void: _strike(_player.weapon(), hit, true))
+	_player.slammed.connect(_slam)
 
 
 func _exit_tree() -> void:
@@ -55,6 +69,11 @@ func _physics_process(delta: float) -> void:
 		_move_wave(wave, delta)
 		if wave.gone >= wave.reach:
 			_waves.erase(wave)
+	for tear: Tear in _tears.duplicate():
+		_strike_tear(tear)
+		tear.left -= delta
+		if tear.left <= 0.0:
+			_tears.erase(tear)
 
 
 func ground_box(hit: AttackHit, dir: int, reach: float) -> Rect2:
@@ -67,9 +86,13 @@ func wave_box(hit: AttackHit, dir: int, reach: float) -> Rect2:
 
 func hit_box(hit: AttackHit, dir: int, both_sides: bool) -> Rect2:
 	var front := hit.center.x + hit.radius * 0.85
-	var behind := front if both_sides else reach_behind
+	var behind := front if both_sides or hit.both_sides else reach_behind
 	var size := Vector2(front + behind, hit.radius * 2.0 * hit.squash)
 	return Rect2(Vector2((front - behind) * 0.5 * dir, hit.center.y) - size * 0.5, size)
+
+
+func _slam(hit: AttackHit) -> void:
+	_strike(_player.weapon(), hit, true)
 
 
 func _strike(weapon: Weapon, hit: AttackHit, both_sides: bool) -> void:
@@ -80,14 +103,33 @@ func _strike(weapon: Weapon, hit: AttackHit, both_sides: bool) -> void:
 		_launch_wave(weapon, hit, dir)
 	var area := hit_box(hit, dir, both_sides)
 	var struck := _hurtboxes_in(area.size, Transform2D(0.0, _player.global_position + area.get_center()))
+	if hit.element.claw and hit.claw_angles.size() > 1 and weapon.path_hit != null and not struck.is_empty():
+		_tear_ahead(weapon)
 	for hurtbox in struck:
-		if both_sides:
+		if both_sides or hit.both_sides:
 			dir = -1 if hurtbox.global_position.x < _player.global_position.x else 1
 		var point := Vector2(hurtbox.global_position.x - 6.0 * dir, _player.global_position.y + hit.center.y)
-		hurtbox.struck.emit(hit, dir, point)
-		_player.attack_landed.emit(weapon, hit, point)
+		_land(hurtbox, weapon, hit, dir, point)
 	if not struck.is_empty():
 		_freeze(hit.hit_stop)
+
+
+func _tear_ahead(weapon: Weapon) -> void:
+	var side := Vector2(_player.facing, 1.0)
+	var from := _player.global_position + tear_start * side
+	var to := from + tear_way * side
+	var wall := _player.ray(from, to)
+	_player.path_cut.emit(weapon, from, to if wall.is_empty() else wall.position)
+
+
+func _land(hurtbox: Hurtbox, weapon: Weapon, hit: AttackHit, dir: int, point: Vector2) -> void:
+	var damage := _player.damage_of(hit)
+	hurtbox.struck.emit(hit, damage, dir, point)
+	_player.damage_dealt.emit(damage)
+	_player.attack_landed.emit(weapon, hit, point)
+	if hurtbox.defeated:
+		_killed = true
+		_player.enemy_killed.emit(hurtbox)
 
 
 func _open_ground(weapon: Weapon, hit: AttackHit, dir: int) -> void:
@@ -111,8 +153,7 @@ func _strike_ground(ground: Ground) -> void:
 		ground.struck.append(hurtbox)
 		landed = true
 		var point := Vector2(hurtbox.global_position.x, ground.origin.y - ground.source.ground_height * 0.5)
-		hurtbox.struck.emit(hit, ground.dir, point)
-		_player.attack_landed.emit(ground.weapon, hit, point)
+		_land(hurtbox, ground.weapon, hit, ground.dir, point)
 	if landed:
 		_freeze(hit.hit_stop)
 
@@ -142,21 +183,34 @@ func _move_wave(wave: Wave, delta: float) -> void:
 		wave.struck.append(hurtbox)
 		landed = true
 		var point := Vector2(hurtbox.global_position.x, wave.from.y)
-		hurtbox.struck.emit(hit, wave.dir, point)
-		_player.attack_landed.emit(wave.weapon, hit, point)
+		_land(hurtbox, wave.weapon, hit, wave.dir, point)
 	if landed:
 		_freeze(hit.hit_stop)
 
 
 func _cut(weapon: Weapon, from: Vector2, to: Vector2) -> void:
-	var hit := weapon.path_hit
-	var way := to - from
-	var struck := _hurtboxes_in(Vector2(way.length(), path_height), Transform2D(way.angle(), (from + to) * 0.5))
-	for hurtbox in struck:
-		var point := Geometry2D.get_closest_point_to_segment(hurtbox.global_position, from, to)
-		hurtbox.struck.emit(hit, _player.facing, point)
-		_player.attack_landed.emit(weapon, hit, point)
-	if not struck.is_empty():
+	var tear := Tear.new()
+	tear.weapon = weapon
+	tear.from = from
+	tear.to = to
+	_strike_tear(tear)
+	if weapon.path_hit.element.claw:
+		tear.left = tear_time
+		_tears.append(tear)
+
+
+func _strike_tear(tear: Tear) -> void:
+	var hit := tear.weapon.path_hit
+	var way := tear.to - tear.from
+	var landed := false
+	for hurtbox in _hurtboxes_in(Vector2(way.length(), path_height), Transform2D(way.angle(), (tear.from + tear.to) * 0.5)):
+		if hurtbox in tear.struck:
+			continue
+		tear.struck.append(hurtbox)
+		landed = true
+		var point := Geometry2D.get_closest_point_to_segment(hurtbox.global_position, tear.from, tear.to)
+		_land(hurtbox, tear.weapon, hit, 1 if way.x > 0.0 else -1, point)
+	if landed:
 		_freeze(hit.hit_stop)
 
 
@@ -177,6 +231,9 @@ func _hurtboxes_in(size: Vector2, place: Transform2D) -> Array[Hurtbox]:
 
 
 func _freeze(seconds: float) -> void:
+	if _killed:
+		seconds = maxf(seconds, kill_stop)
+		_killed = false
 	_freeze_id += 1
 	var id := _freeze_id
 	Engine.time_scale = freeze_scale

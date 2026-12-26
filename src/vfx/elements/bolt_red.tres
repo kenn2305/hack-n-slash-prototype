@@ -7,10 +7,10 @@
 [resource]
 script = ExtResource("1_element")
 kind = 6
-core_color = Color(1, 1, 1, 1)
 mid_color = Color(0.96, 0.06, 0.05, 1)
 edge_color = Color(0.22, 0, 0.01, 1)
 dark_color = Color(0, 0, 0, 1)
+red = true
 smoke_color = Color(0.03, 0.03, 0.03, 1)
 react_time = 0.4
 swing_sound = ExtResource("s_swing")

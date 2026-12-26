@@ -59,6 +59,7 @@ script = ExtResource("1_weapon")
 display_name = "Kicks (red)"
 clip = &"kick_heavy"
 look = 1
+pace = 1.25
 voice = ExtResource("v_voice")
 hits = Array[ExtResource("2_hit")]([SubResource("Hit_1"), SubResource("Hit_2")])
 leap_time = 0.22

@@ -1,19 +1,20 @@
 [gd_resource type="Resource" script_class="SlashElement" format=3 uid="uid://c5sp1rel7m3a"]
 
 [ext_resource type="Script" uid="uid://tha14nrjaq6w" path="res://src/vfx/elements/slash_element.gd" id="1_element"]
+[ext_resource type="SpriteFrames" uid="uid://c4sp1r1tred2k" path="res://assets/vfx/spirit/spirit_red.tres" id="p_pictures"]
 [ext_resource type="AudioStream" uid="uid://qyc5y1isg53r" path="res://assets/audio/hit_wind.wav" id="s_hit"]
 [ext_resource type="AudioStream" uid="uid://bv8rr01qxyh6b" path="res://assets/audio/swing_wind.wav" id="s_swing"]
-[ext_resource type="SpriteFrames" uid="uid://c4sp1r1tred2k" path="res://assets/vfx/spirit/spirit_red.tres" id="p_pictures"]
 
 [resource]
 script = ExtResource("1_element")
 kind = 9
 core_color = Color(1, 0.1, 0.1, 1)
-mid_color = Color(0.9, 0.0, 0.02, 1)
+mid_color = Color(0.9, 0, 0.02, 1)
 edge_color = Color(0.32, 0, 0.02, 1)
 dark_color = Color(0, 0, 0, 1)
+red = true
 smoke_color = Color(0.03, 0.012, 0.016, 1)
 react_time = 0.3
+pictures = ExtResource("p_pictures")
 swing_sound = ExtResource("s_swing")
 hit_sound = ExtResource("s_hit")
-pictures = ExtResource("p_pictures")

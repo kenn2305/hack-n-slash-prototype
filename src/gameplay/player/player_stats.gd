@@ -28,18 +28,32 @@ extends Resource
 @export var coyote_time := 0.1
 @export var jump_buffer_time := 0.12
 
-@export_group("Dash")
-@export var dash_speed := 1150.0
-@export var dash_duration := 0.15
-@export var dash_cooldown := 0.3
-@export var air_dashes := 1
-@export_range(0.0, 1.0) var dash_end_speed_ratio := 0.7
-@export_range(0.0, 1.0) var dash_end_vertical_keep := 0.5
-@export var dash_buffer_time := 0.12
+@export_group("Dodge")
+@export var dodge_distance := 190.0
+@export var dodge_time := 0.45
+@export_range(0.0, 0.9) var dodge_push := 0.35
+@export var dodge_extra_time := 0.15
+@export var dodge_free_time := 0.3
+@export var dodge_cooldown := 0.12
+@export var air_dodge_time := 0.42
+@export var air_dodge_distance := 200.0
+@export_range(0.0, 1.0) var air_dodge_keep := 0.3
+@export var dodge_buffer_time := 0.12
+
+@export_group("Hurt")
+@export var hurt_time := 0.16
+@export var hurt_push := 130.0
+@export var hurt_time_heavy := 0.32
+@export var hurt_push_heavy := 330.0
+@export var hurt_lift := 190.0
 
 @export_group("Attack")
 @export var attack_buffer_time := 0.15
-@export var combo_wait := 0.24
+@export var combo_wait := 1.0
+@export var move_cancel_delay := 0.12
+@export var press_rhythm := 0.35
+@export var press_rhythm_max := 0.7
+@export var fight_range := 150.0
 @export var attack_brake := 2200.0
 @export var lunge_time := 0.1
 @export var lunge_stop_distance := 10.0
@@ -48,7 +62,6 @@ extends Resource
 @export var air_attack_hang_after := 0.08
 
 @export_group("Slam")
-@export var slam_buffer_time := 0.1
 @export var slam_windup := 0.12
 @export var slam_hop_speed := 150.0
 @export var slam_speed := 1250.0
@@ -56,6 +69,23 @@ extends Resource
 @export var slam_cancel_time := 0.12
 @export var slam_recover_time := 0.42
 @export var slam_hit: AttackHit
+@export var slam_full_height := 420.0
+@export var slam_full_damage := 3.0
+@export var slam_full_size := 1.6
+
+@export_group("Wall")
+@export var wall_reach := 7.0
+@export var wall_run_time := 0.42
+@export var wall_run_speed := 600.0
+@export var wall_run_end_speed := 160.0
+@export var wall_run_max_fall := 260.0
+@export var wall_kick := Vector2(400.0, 700.0)
+@export var wall_cling_time := 0.16
+@export var wall_slide_speed := 85.0
+@export var wall_slide_accel := 260.0
+@export var wall_brake := 3600.0
+@export var wall_lock_time := 0.18
+@export var wall_coyote_time := 0.14
 
 @export_group("Ledge")
 @export var wall_check_height := 43.0

@@ -35,6 +35,8 @@ func _ready() -> void:
 	_rows.add_theme_constant_override(&"separation", 0)
 	add_child(_frame)
 	player.weapon_swapped.connect(_build)
+	player.ascension.started.connect(_build)
+	player.ascension.ended.connect(_build)
 	_show(start_open)
 
 
@@ -74,6 +76,8 @@ func _build() -> void:
 		_rows.remove_child(row)
 		row.queue_free()
 	var weapon := player.weapon()
+	if weapon.resource_path.is_empty():
+		weapon = player.weapons[player.weapon_index]
 	overlay.hit_index = mini(overlay.hit_index, weapon.hits.size() - 1)
 	_header("Attack range", ZoneOverlay.HIT)
 	if overlay.shown[ZoneOverlay.HIT]:

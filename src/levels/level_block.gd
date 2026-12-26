@@ -2,6 +2,8 @@
 class_name LevelBlock
 extends StaticBody2D
 
+const ONE_WAY_HEIGHT := 30.0
+
 @export var size := Vector2(128.0, 32.0):
 	set(value):
 		size = value
@@ -27,9 +29,14 @@ func _draw() -> void:
 	draw_rect(Rect2(0.0, 0.0, size.x, minf(edge_height, size.y)), color)
 
 
+func is_one_way() -> bool:
+	return size.y <= ONE_WAY_HEIGHT
+
+
 func _apply() -> void:
 	var box := RectangleShape2D.new()
 	box.size = size
 	_shape.shape = box
 	_shape.position = size * 0.5
+	_shape.one_way_collision = is_one_way()
 	queue_redraw()
